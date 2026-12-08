@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI File Detective Demo — Find, Understand & Organize Your Files</title>
+<meta name="description" content="AI File Detective demo: upload files to analyze type, size and content, find duplicates, search inside files and get smart organize suggestions.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--acc:#6d28d9;--acc2:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc2);text-decoration:none}
+.layout{display:flex;min-height:100vh}
+.side{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#141033,#1e1b4b 60%,#172554);color:#c7d2fe;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:19px;font-weight:800;color:#fff;line-height:1.25}
+.logo span{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sideSub{font-size:12px;color:#a5b4fc;margin:4px 0 18px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#c7d2fe;cursor:pointer}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.plan{margin-top:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.55;color:#e0e7ff}
+main{flex:1;padding:22px;max-width:1180px;margin:0 auto;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:26px;font-weight:800}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;vertical-align:middle;margin-left:8px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:16px;line-height:1.55}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.lang button{border:0;background:#fff;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--mut)}
+.lang button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .ic{font-size:22px}
+.stat b{display:block;font-size:24px;margin:4px 0 2px}
+.stat span{font-size:12.5px;color:var(--mut);font-weight:600}
+.stat small{display:block;color:var(--ok);font-size:11.5px;font-weight:700;margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:17px;margin-bottom:4px}
+.card p.hint{color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.55}
+.drop{border:2px dashed #c4b5fd;background:#faf5ff;border-radius:14px;padding:28px 18px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--acc);background:#f3e8ff}
+.drop .big{font-size:38px}
+.drop b{display:block;font-size:16px;margin:6px 0 4px}
+.drop span{color:var(--mut);font-size:13px}
+.btn{display:inline-block;border:0;cursor:pointer;font-weight:700;font-size:14px;padding:11px 20px;border-radius:11px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:7px 13px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+tr.sel td{background:#faf5ff}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:#f8fafc}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;background:#eef2ff;color:#3730a3}
+.pill.dup{background:#fef2f2;color:var(--bad)}
+.pill.ok{background:#ecfdf5;color:var(--ok)}
+.pill.warn{background:#fffbeb;color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:7px 12px;font-size:13.5px;margin:10px 0}
+.kv dt{color:var(--mut);font-weight:600}
+.kv dd{word-break:break-word}
+.preview{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+.preview img{max-width:100%;border-radius:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:#eef2ff;color:#3730a3;font-size:12px;font-weight:700;padding:4px 11px;border-radius:20px}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:14px;font-family:inherit}
+.result{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.6}
+.result b{font-size:14px}
+mark{background:#fde68a;padding:0 2px;border-radius:3px}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:9px;background:#eef2ff;border-radius:20px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:20px}
+.typeRow{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.cta{background:linear-gradient(120deg,#141033,#312e81 60%,#1d4ed8);color:#fff;border-radius:18px;padding:26px;text-align:center;margin-bottom:16px}
+.cta h2{font-size:21px;margin-bottom:8px}
+.cta p{color:#c7d2fe;font-size:14px;line-height:1.6;max-width:640px;margin:0 auto 16px}
+.wa{background:#25d366;color:#fff}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 0 20px;line-height:1.6}
+.empty{text-align:center;color:var(--mut);padding:22px;font-size:14px}
+@media(max-width:860px){.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}main{padding:14px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="logo">🔎 AI <span>File Detective</span></div>
+    <div class="sideSub" data-k="sideSub">Find, understand &amp; organize files</div>
+    <div class="nav on" data-go="secFiles">📁 <span data-k="navFiles">My Files</span></div>
+    <div class="nav" data-go="secDup">👯 <span data-k="navDup">Duplicates</span></div>
+    <div class="nav" data-go="secSearch">🔍 <span data-k="navSearch">Search Inside</span></div>
+    <div class="nav" data-go="secOrganize">🗂️ <span data-k="navOrg">Organize</span></div>
+    <div class="plan" data-k="plan">Your files stay on your device in this demo — analysis happens in your browser, nothing is uploaded.</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1><span data-k="title">AI File Detective</span><span class="badge">DEMO</span></h1>
+      <div class="lang">
+        <button id="langEn" class="on" onclick="setLang('en')">English</button>
+        <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
+      </div>
+    </div>
+    <p class="sub" data-k="sub">Upload files and the detective tells you what each file is, finds duplicates wasting space, searches inside documents, and suggests a clean folder plan.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="ic">📁</div><b id="stFiles">0</b><span data-k="stFiles">Files analyzed</span><small data-k="stFilesSub">sample + your uploads</small></div>
+      <div class="stat"><div class="ic">💾</div><b id="stSize">0 MB</b><span data-k="stSize">Total size</span><small data-k="stSizeSub">across all files</small></div>
+      <div class="stat"><div class="ic">👯</div><b id="stDup">0</b><span data-k="stDup">Duplicate files</span><small id="stDupSub">—</small></div>
+      <div class="stat"><div class="ic">🧹</div><b id="stSave">0 MB</b><span data-k="stSave">Space you can free</span><small data-k="stSaveSub">by removing copies</small></div>
+    </div>
+
+    <section class="card" id="secFiles">
+      <h2 data-k="upTitle">1. Upload / select files</h2>
+      <p class="hint" data-k="upHint">Pick any files from your phone or computer. Type, size, date and content are analyzed instantly in your browser.</p>
+      <div class="drop" id="drop">
+        <div class="big">🕵️</div>
+        <b data-k="dropB">Drop files here or tap to select</b>
+        <span data-k="dropS">Documents, photos, spreadsheets, PDFs — multiple files welcome</span>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost sm" onclick="loadSamples()" data-k="btnSamples">↺ Reload sample files</button>
+        <button class="btn ghost sm" onclick="clearMine()" data-k="btnClear">Clear my uploads</button>
+        <span class="mut" id="upStatus"></span>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2 data-k="listTitle">2. Files found</h2>
+        <p class="hint" data-k="listHint">Tap any file to see its full detective report.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th data-k="thFile">File</th><th data-k="thType">Type</th><th data-k="thSize">Size</th><th data-k="thStatus">Status</th></tr></thead>
+          <tbody id="fileRows"></tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-k="repTitle">Detective report</h2>
+        <p class="hint" data-k="repHint">What this file is, what is inside it, and what to do with it.</p>
+        <div id="report"><div class="empty" data-k="repEmpty">Select a file from the list 👈</div></div>
+      </section>
+    </div>
+
+    <section class="card" id="secDup">
+      <h2 data-k="dupTitle">3. Duplicate finder</h2>
+      <p class="hint" data-k="dupHint">Same content found more than once — keep one copy, delete the rest, free the space.</p>
+      <div id="dupList"></div>
+    </section>
+
+    <section class="card" id="secSearch">
+      <h2 data-k="searchTitle">4. Search inside files</h2>
+      <p class="hint" data-k="searchHint">Type any word — the detective searches inside documents, not just file names. Try “invoice”, “appointment” or “price”.</p>
+      <div class="search">
+        <input id="searchInput" data-kph="searchPh" placeholder="Search inside all files…">
+        <button class="btn" onclick="doSearch()" data-k="btnSearch">🔍 Search</button>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+
+    <section class="card" id="secOrganize">
+      <h2 data-k="orgTitle">5. Organize suggestions</h2>
+      <p class="hint" data-k="orgHint">A clean folder plan based on file type, plus clearer names. Nothing moves until you approve.</p>
+      <div id="typeBars"></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th data-k="thFile2">File</th><th data-k="thFolder">Suggested folder</th><th data-k="thName">Suggested name</th><th></th></tr></thead>
+        <tbody id="orgRows"></tbody>
+      </table>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" onclick="applyPlan()" data-k="btnApply">✅ Apply organize plan (demo)</button>
+        <span class="mut" id="orgStatus"></span>
+      </div>
+    </section>
+
+    <div class="cta">
+      <h2 data-k="ctaTitle">Want this for your office or shop computer?</h2>
+      <p data-k="ctaText">I can set up an AI File Detective for your business — find any document in seconds, remove duplicates, and keep every file in its right folder automatically.</p>
+      <a class="btn wa" href="https://wa.me/923000000000" target="_blank" rel="noopener" data-k="ctaBtn">💬 WhatsApp Me</a>
+    </div>
+    <footer data-k="footer">Demo with sample data. Your uploaded files are analyzed only in your browser and are never sent anywhere.</footer>
+  </main>
+</div>
+
+<script>
+var LANG='en';
+var T={
+en:{sideSub:'Find, understand & organize files',navFiles:'My Files',navDup:'Duplicates',navSearch:'Search Inside',navOrg:'Organize',
+plan:'Your files stay on your device in this demo — analysis happens in your browser, nothing is uploaded.',
+title:'AI File Detective',sub:'Upload files and the detective tells you what each file is, finds duplicates wasting space, searches inside documents, and suggests a clean folder plan.',
+stFiles:'Files analyzed',stFilesSub:'sample + your uploads',stSize:'Total size',stSizeSub:'across all files',stDup:'Duplicate files',stSave:'Space you can free',stSaveSub:'by removing copies',
+upTitle:'1. Upload / select files',upHint:'Pick any files from your phone or computer. Type, size, date and content are analyzed instantly in your browser.',
+dropB:'Drop files here or tap to select',dropS:'Documents, photos, spreadsheets, PDFs — multiple files welcome',
+btnSamples:'↺ Reload sample files',btnClear:'Clear my uploads',
+listTitle:'2. Files found',listHint:'Tap any file to see its full detective report.',thFile:'File',thType:'Type',thSize:'Size',thStatus:'Status',
+repTitle:'Detective report',repHint:'What this file is, what is inside it, and what to do with it.',repEmpty:'Select a file from the list 👈',
+dupTitle:'3. Duplicate finder',dupHint:'Same content found more than once — keep one copy, delete the rest, free the space.',
+searchTitle:'4. Search inside files',searchHint:'Type any word — the detective searches inside documents, not just file names. Try “invoice”, “appointment” or “price”.',
+searchPh:'Search inside all files…',btnSearch:'🔍 Search',
+orgTitle:'5. Organize suggestions',orgHint:'A clean folder plan based on file type, plus clearer names. Nothing moves until you approve.',
+thFile2:'File',thFolder:'Suggested folder',thName:'Suggested name',btnApply:'✅ Apply organize plan (demo)',
+ctaTitle:'Want this for your office or shop computer?',ctaText:'I can set up an AI File Detective for your business — find any document in seconds, remove duplicates, and keep every file in its right folder automatically.',
+ctaBtn:'💬 WhatsApp Me',footer:'Demo with sample data. Your uploaded files are analyzed only in your browser and are never sent anywhere.',
+sample:'Sample',yours:'Your file',duplicate:'Duplicate',unique:'Unique',organized:'Organized ✓',
+kName:'File name',kType:'Type',kSize:'Size',kModified:'Last modified',kWords:'Words inside',kLines:'Lines',kDims:'Image size',kSummary:'AI summary',kKeywords:'Key topics',kAdvice:'Detective advice',kPreview:'Content preview',
+btnAI:'🤖 Ask AI for deeper summary',aiWait:'AI is reading…',aiDemo:'Demo summary',aiLive:'Live AI summary',
+noDup:'🎉 No duplicates found. Your files are clean!',dupGroup:'copies of the same content',keep:'Keep',extra:'extra copy',
+noResults:'No file contains that word. Try another search.',foundIn:'found in',matches:'match(es)',
+applied:'✅ Plan applied (demo) — files marked as organized.',added:'file(s) analyzed ✓',cleared:'Your uploads cleared.',
+folders:{Document:'Documents',Spreadsheet:'Spreadsheets',Presentation:'Presentations',Image:'Photos',PDF:'PDFs',Audio:'Audio',Video:'Videos',Archive:'Archives',Code:'Code',Other:'Other'}},
+ur:{sideSub:'Files dhoondhein, samjhein, organize karein',navFiles:'Meri Files',navDup:'Duplicates',navSearch:'Andar Search',navOrg:'Organize',
+plan:'Is demo mein aapki files aapke device par hi rehti hain — analysis browser mein hota hai, kuch upload nahi hota.',
+title:'AI File Detective',sub:'Files upload karein, detective batayega har file kya hai, duplicate copies dhoondhega, documents ke andar search karega aur saaf folder plan dega.',
+stFiles:'Files check huin',stFilesSub:'sample + aapki uploads',stSize:'Kul size',stSizeSub:'sab files ka',stDup:'Duplicate files',stSave:'Jagah khaali ho sakti hai',stSaveSub:'copies delete karke',
+upTitle:'1. Files upload / select karein',upHint:'Phone ya computer se koi bhi files chunein. Type, size, date aur content foran browser mein check hota hai.',
+dropB:'Files yahan girayein ya tap karke chunein',dropS:'Documents, photos, spreadsheets, PDFs — kai files ek saath',
+btnSamples:'↺ Sample files dobara load karein',btnClear:'Meri uploads saaf karein',
+listTitle:'2. Files mil gayin',listHint:'Kisi file par tap karein, poori detective report dekhein.',thFile:'File',thType:'Type',thSize:'Size',thStatus:'Status',
+repTitle:'Detective report',repHint:'Ye file kya hai, is ke andar kya hai, aur is ka kya karein.',repEmpty:'List se ek file chunein 👈',
+dupTitle:'3. Duplicate finder',dupHint:'Ek hi content kai dafa mila — ek copy rakhein, baaki delete karein, jagah khaali karein.',
+searchTitle:'4. Files ke andar search',searchHint:'Koi lafz likhein — detective documents ke andar search karta hai, sirf naam mein nahi. “invoice”, “appointment” ya “price” try karein.',
+searchPh:'Sab files ke andar search karein…',btnSearch:'🔍 Search karein',
+orgTitle:'5. Organize suggestions',orgHint:'File type ke hisaab se saaf folder plan aur behtar naam. Aapki manzoori ke baghair kuch nahi hilta.',
+thFile2:'File',thFolder:'Suggested folder',thName:'Suggested naam',btnApply:'✅ Organize plan lagayein (demo)',
+ctaTitle:'Ye apne office ya dukaan ke computer ke liye chahiye?',ctaText:'Main aapke business ke liye AI File Detective laga dunga — koi document seconds mein dhoondhein, duplicates khatam karein, har file khud sahi folder mein.',
+ctaBtn:'💬 WhatsApp Karein',footer:'Sample data ke saath demo. Aapki uploaded files sirf browser mein check hoti hain, kahin bheji nahi jatin.',
+sample:'Sample',yours:'Aapki file',duplicate:'Duplicate',unique:'Unique',organized:'Organized ✓',
+kName:'File ka naam',kType:'Type',kSize:'Size',kModified:'Aakhri tabdeeli',kWords:'Andar alfaaz',kLines:'Lines',kDims:'Image size',kSummary:'AI summary',kKeywords:'Aham mozuaat',kAdvice:'Detective ki salah',kPreview:'Content ki jhalak',
+btnAI:'🤖 AI se gehri summary lein',aiWait:'AI parh raha hai…',aiDemo:'Demo summary',aiLive:'Live AI summary',
+noDup:'🎉 Koi duplicate nahi mila. Files saaf hain!',dupGroup:'copies ek hi content ki',keep:'Rakhein',extra:'fazool copy',
+noResults:'Kisi file mein ye lafz nahi mila. Doosra lafz try karein.',foundIn:'mila in',matches:'match',
+applied:'✅ Plan lag gaya (demo) — files organized mark ho gayin.',added:'file(s) check ho gayin ✓',cleared:'Aapki uploads saaf ho gayin.',
+folders:{Document:'Documents',Spreadsheet:'Spreadsheets',Presentation:'Presentations',Image:'Photos',PDF:'PDFs',Audio:'Audio',Video:'Videos',Archive:'Archives',Code:'Code',Other:'Doosri files'}}
+};
+function t(k){return T[LANG][k]||k;}
+function setLang(l){LANG=l;
+  document.getElementById('langEn').classList.toggle('on',l==='en');
+  document.getElementById('langUr').classList.toggle('on',l==='ur');
+  document.querySelectorAll('[data-k]').forEach(function(el){el.textContent=t(el.getAttribute('data-k'));});
+  document.querySelectorAll('[data-kph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-kph'));});
+  renderAll();
+}
+document.querySelectorAll('.nav').forEach(function(n){n.addEventListener('click',function(){
+  document.querySelectorAll('.nav').forEach(function(x){x.classList.remove('on');});n.classList.add('on');
+  var el=document.getElementById(n.getAttribute('data-go'));if(el)el.scrollIntoView({behavior:'smooth'});
+});});
+
+/* ---------- data ---------- */
+var files=[],selectedId=null,seq=0;
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(2)+' MB';return (b/1073741824).toFixed(2)+' GB';}
+function extOf(name){var p=name.split('.');return p.length>1?p.pop().toLowerCase():'';}
+function catOf(name,mime){
+  var e=extOf(name);
+  if(['jpg','jpeg','png','gif','webp','bmp','svg','heic'].indexOf(e)>-1||(mime&&mime.indexOf('image/')===0))return'Image';
+  if(e==='pdf'||mime==='application/pdf')return'PDF';
+  if(['xls','xlsx','csv','ods'].indexOf(e)>-1)return'Spreadsheet';
+  if(['ppt','pptx','odp'].indexOf(e)>-1)return'Presentation';
+  if(['doc','docx','txt','md','rtf','odt'].indexOf(e)>-1||(mime&&mime.indexOf('text/')===0))return'Document';
+  if(['mp3','wav','ogg','m4a'].indexOf(e)>-1)return'Audio';
+  if(['mp4','mov','mkv','avi','webm'].indexOf(e)>-1)return'Video';
+  if(['zip','rar','7z','tar','gz'].indexOf(e)>-1)return'Archive';
+  if(['js','html','css','py','json','php','java','c','cpp'].indexOf(e)>-1)return'Code';
+  return'Other';
+}
+var ICONS={Document:'📄',Spreadsheet:'📊',Presentation:'📽️',Image:'🖼️',PDF:'📕',Audio:'🎵',Video:'🎬',Archive:'🗜️',Code:'💻',Other:'📦'};
+function keywords(text){
+  var stop='the and for with this that from your you are was were has have had will would can could should into about there their then than them they been being also more some such only over under after before between through each other which while where when what'.split(' ');
+  var freq={};
+  (text||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).forEach(function(w){
+    if(w.length>3&&stop.indexOf(w)===-1)freq[w]=(freq[w]||0)+1;});
+  return Object.keys(freq).sort(function(a,b){return freq[b]-freq[a];}).slice(0,6);
+}
+function localSummary(f){
+  var words=f.content?f.content.trim().split(/\s+/).filter(Boolean).length:0;
+  if(LANG==='ur'){
+    if(f.content)return 'Ye '+f.cat+' file hai ('+fmtSize(f.size)+'), andar takreeban '+words+' alfaaz hain. Aham mozuaat: '+(keywords(f.content).join(', ')||'—')+'.';
+    return 'Ye '+f.cat+' file hai, size '+fmtSize(f.size)+' hai. Content text ki surat mein nahi parha ja saka, lekin type aur size se pehchan ho gayi hai.';
+  }
+  if(f.content)return 'This is a '+f.cat+' file ('+fmtSize(f.size)+') with about '+words+' words inside. Main topics: '+(keywords(f.content).join(', ')||'—')+'.';
+  return 'This is a '+f.cat+' file of '+fmtSize(f.size)+'. Its content is not readable as text, but type and size identify it clearly.';
+}
+function advice(f,isDup){
+  if(isDup)return LANG==='ur'?'Ye duplicate copy hai — asal file rakhein, ye delete karke '+fmtSize(f.size)+' jagah khaali karein.':'This is a duplicate copy — keep the original and delete this to free '+fmtSize(f.size)+'.';
+  if(f.size>20*1048576)return LANG==='ur'?'Bari file hai — archive folder mein rakhein ya backup lein.':'Large file — move it to an archive folder or back it up.';
+  return LANG==='ur'?'Unique file hai — suggested folder mein rakhein taake baad mein asaani se mile.':'Unique file — keep it in its suggested folder so it is easy to find later.';
+}
+function sampleData(){
+  var inv='INVOICE No 1042\nCustomer: Al Raheem Cooling Center\nService: AC general service and gas refill\nAmount: Rs 8,500\nPayment due within 7 days. Thank you for your business.';
+  var appt='Clinic appointment list — Monday\n9:00 Ahmed Raza — checkup\n9:30 Sana Fatima — appointment confirmed\n10:00 Usman Ali — follow up visit\nReminder: call patients one day before appointment.';
+  var price='Price list 2026\nWebsite package basic price Rs 15,000\nAI Front Desk setup price Rs 25,000\nMonthly support price Rs 5,000\nSpecial discount for local businesses.';
+  return [
+    {name:'invoice-1042.txt',size:inv.length,modified:'2026-12-05',content:inv,sample:true},
+    {name:'invoice-1042 (1).txt',size:inv.length,modified:'2026-12-05',content:inv,sample:true},
+    {name:'appointments-monday.txt',size:appt.length,modified:'2026-12-07',content:appt,sample:true},
+    {name:'price-list-2026.txt',size:price.length,modified:'2026-12-01',content:price,sample:true},
+    {name:'IMG_20261208_shop.jpg',size:2840000,modified:'2026-12-08',content:'',sample:true,dims:'4032 × 3024'},
+    {name:'IMG_20261208_shop (copy).jpg',size:2840000,modified:'2026-12-08',content:'',sample:true,dims:'4032 × 3024',dupKey:'shop-photo'},
+    {name:'sales-november.xlsx',size:184320,modified:'2026-12-02',content:'',sample:true},
+    {name:'clinic-brochure.pdf',size:1258291,modified:'2026-11-28',content:'',sample:true}
+  ].map(function(s,i){
+    s.id=++seq;s.cat=catOf(s.name,'');s.organized=false;
+    if(!s.dupKey)s.dupKey=s.content?('txt:'+s.content):('name:'+s.name+':'+s.size);
+    if(s.name.indexOf('IMG_20261208_shop.jpg')===0)s.dupKey='shop-photo';
+    return s;
+  });
+}
+function loadSamples(){files=files.filter(function(f){return !f.sample;}).concat(sampleData());selectedId=files.length?files[0].id:null;renderAll();}
+function clearMine(){files=files.filter(function(f){return f.sample;});selectedId=files.length?files[0].id:null;document.getElementById('upStatus').textContent=t('cleared');renderAll();}
+
+/* ---------- duplicates ---------- */
+function dupGroups(){
+  var map={};
+  files.forEach(function(f){(map[f.dupKey]=map[f.dupKey]||[]).push(f);});
+  return Object.keys(map).map(function(k){return map[k];}).filter(function(g){return g.length>1;});
+}
+function dupIds(){var s={};dupGroups().forEach(function(g){g.slice(1).forEach(function(f){s[f.id]=true;});});return s;}
+
+/* ---------- render ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function renderAll(){
+  var dups=dupIds(),groups=dupGroups();
+  var total=files.reduce(function(a,f){return a+f.size;},0);
+  var extra=groups.reduce(function(a,g){return a+g.slice(1).reduce(function(x,f){return x+f.size;},0);},0);
+  document.getElementById('stFiles').textContent=files.length;
+  document.getElementById('stSize').textContent=fmtSize(total);
+  document.getElementById('stDup').textContent=Object.keys(dups).length;
+  document.getElementById('stDupSub').textContent=groups.length+(LANG==='ur'?' groups mein':' groups');
+  document.getElementById('stSave').textContent=fmtSize(extra);
+
+  document.getElementById('fileRows').innerHTML=files.map(function(f){
+    var st=f.organized?'<span class="pill ok">'+t('organized')+'</span>':(dups[f.id]?'<span class="pill dup">'+t('duplicate')+'</span>':'<span class="pill">'+t('unique')+'</span>');
+    return '<tr class="clickable'+(f.id===selectedId?' sel':'')+'" onclick="selectFile('+f.id+')"><td>'+ICONS[f.cat]+' <b>'+esc(f.name)+'</b><br><span class="mut">'+(f.sample?t('sample'):t('yours'))+'</span></td><td>'+f.cat+'</td><td>'+fmtSize(f.size)+'</td><td>'+st+'</td></tr>';
+  }).join('')||'<tr><td colspan="4" class="empty">—</td></tr>';
+
+  renderReport(dups);
+  document.getElementById('dupList').innerHTML=groups.length?groups.map(function(g){
+    return '<div class="result"><b>'+ICONS[g[0].cat]+' '+g.length+' '+t('dupGroup')+'</b> — '+fmtSize(g[0].size)+' '+(LANG==='ur'?'har copy':'each')+'<br>'+
+      g.map(function(f,i){return (i===0?'✅ <b>'+esc(f.name)+'</b> — '+t('keep'):'🗑️ '+esc(f.name)+' — '+t('extra'));}).join('<br>')+'</div>';
+  }).join(''):'<div class="empty">'+t('noDup')+'</div>';
+
+  var byCat={};files.forEach(function(f){byCat[f.cat]=(byCat[f.cat]||0)+f.size;});
+  document.getElementById('typeBars').innerHTML=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a];}).map(function(c){
+    var pct=total?Math.round(byCat[c]/total*100):0;
+    return '<div class="typeRow"><span>'+ICONS[c]+' '+(T[LANG].folders[c]||c)+'</span><span>'+fmtSize(byCat[c])+' · '+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  }).join('');
+
+  document.getElementById('orgRows').innerHTML=files.map(function(f){
+    var folder=(T[LANG].folders[f.cat]||f.cat)+'/'+String(f.modified||'').slice(0,4);
+    var clean=f.name.replace(/\s*\(copy\)/i,'').replace(/\s*\(\d+\)/,'').replace(/\s+/g,'-').toLowerCase();
+    return '<tr><td>'+ICONS[f.cat]+' '+esc(f.name)+'</td><td><span class="pill">'+esc(folder)+'</span></td><td>'+esc(clean)+'</td><td>'+(f.organized?'<span class="pill ok">'+t('organized')+'</span>':'')+'</td></tr>';
+  }).join('');
+}
+function selectFile(id){selectedId=id;renderAll();}
+function renderReport(dups){
+  dups=dups||dupIds();
+  var f=files.filter(function(x){return x.id===selectedId;})[0];
+  var box=document.getElementById('report');
+  if(!f){box.innerHTML='<div class="empty">'+t('repEmpty')+'</div>';return;}
+  var words=f.content?f.content.trim().split(/\s+/).filter(Boolean).length:0;
+  var lines=f.content?f.content.split('\n').length:0;
+  var kw=keywords(f.content);
+  var html='<div style="font-size:30px">'+ICONS[f.cat]+'</div>';
+  html+='<dl class="kv">';
+  html+='<dt>'+t('kName')+'</dt><dd><b>'+esc(f.name)+'</b> <span class="pill">'+(f.sample?t('sample'):t('yours'))+'</span>'+(dups[f.id]?' <span class="pill dup">'+t('duplicate')+'</span>':'')+'</dd>';
+  html+='<dt>'+t('kType')+'</dt><dd>'+f.cat+(extOf(f.name)?' (.'+extOf(f.name)+')':'')+'</dd>';
+  html+='<dt>'+t('kSize')+'</dt><dd>'+fmtSize(f.size)+'</dd>';
+  html+='<dt>'+t('kModified')+'</dt><dd>'+esc(f.modified||'—')+'</dd>';
+  if(f.dims)html+='<dt>'+t('kDims')+'</dt><dd>'+esc(f.dims)+'</dd>';
+  if(f.content){html+='<dt>'+t('kWords')+'</dt><dd>'+words+'</dd><dt>'+t('kLines')+'</dt><dd>'+lines+'</dd>';}
+  html+='<dt>'+t('kSummary')+'</dt><dd id="aiSummary">'+esc(localSummary(f))+'</dd>';
+  if(kw.length)html+='<dt>'+t('kKeywords')+'</dt><dd><div class="chips" style="margin:0">'+kw.map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join('')+'</div></dd>';
+  html+='<dt>'+t('kAdvice')+'</dt><dd>'+esc(advice(f,!!dups[f.id]))+'</dd>';
+  html+='</dl>';
+  if(f.previewUrl)html+='<div class="preview"><img src="'+f.previewUrl+'" alt=""></div>';
+  else if(f.content)html+='<div class="mut" style="margin-bottom:6px"><b>'+t('kPreview')+'</b></div><div class="preview">'+esc(f.content.slice(0,900))+'</div>';
+  html+='<div class="row" style="margin-top:12px"><button class="btn sm" id="aiBtn" onclick="aiSummary('+f.id+')">'+t('btnAI')+'</button><span class="mut" id="aiNote"></span></div>';
+  box.innerHTML=html;
+}
+function aiSummary(id){
+  var f=files.filter(function(x){return x.id===id;})[0];if(!f)return;
+  var btn=document.getElementById('aiBtn'),note=document.getElementById('aiNote'),out=document.getElementById('aiSummary');
+  btn.disabled=true;note.textContent=t('aiWait');
+  var done=false;
+  var timer=setTimeout(function(){if(done)return;done=true;btn.disabled=false;note.textContent=t('aiDemo');out.textContent=localSummary(f);},9000);
+  var prompt='Summarize this file in 2 short sentences in '+(LANG==='ur'?'Roman Urdu':'English')+'. File name: '+f.name+', type: '+f.cat+', size: '+fmtSize(f.size)+'. Content: '+(f.content?f.content.slice(0,1500):'(no readable text)');
+  fetch('https://quicktools-ai.rajoka1870.workers.dev/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt,history:[]})})
+    .then(function(r){if(!r.ok)throw new Error('bad');return r.json();})
+    .then(function(d){if(done)return;done=true;clearTimeout(timer);btn.disabled=false;
+      var txt=d.reply||d.response||d.text||'';
+      if(txt){out.textContent=txt;note.textContent=t('aiLive');}else{note.textContent=t('aiDemo');out.textContent=localSummary(f);}})
+    .catch(function(){if(done)return;done=true;clearTimeout(timer);btn.disabled=false;note.textContent=t('aiDemo');out.textContent=localSummary(f);});
+}
+
+/* ---------- upload ---------- */
+var drop=document.getElementById('drop'),input=document.getElementById('fileInput');
+drop.addEventListener('click',function(){input.click();});
+['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+drop.addEventListener('drop',function(e){handleFiles(e.dataTransfer.files);});
+input.addEventListener('change',function(){handleFiles(input.files);input.value='';});
+function hashText(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return 'h'+h+':'+s.length;}
+function handleFiles(list){
+  var arr=Array.prototype.slice.call(list||[]);if(!arr.length)return;
+  var pending=arr.length;
+  arr.forEach(function(file){
+    var rec={id:++seq,name:file.name,size:file.size,modified:new Date(file.lastModified).toISOString().slice(0,10),
+      cat:catOf(file.name,file.type),content:'',sample:false,organized:false,dupKey:'name:'+file.name+':'+file.size};
+    var finish=function(){files.push(rec);if(--pending===0){selectedId=rec.id;document.getElementById('upStatus').textContent=arr.length+' '+t('added');renderAll();}};
+    var textLike=rec.cat==='Document'||rec.cat==='Code'||file.type.indexOf('text/')===0||extOf(file.name)==='csv';
+    if(rec.cat==='Image'){
+      rec.previewUrl=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){rec.dims=img.naturalWidth+' × '+img.naturalHeight;finish();};
+      img.onerror=function(){finish();};
+      img.src=rec.previewUrl;
+      if(file.size<8*1048576&&window.crypto&&crypto.subtle){
+        file.arrayBuffer().then(function(buf){return crypto.subtle.digest('SHA-256',buf);})
+          .then(function(h){rec.dupKey='sha:'+Array.prototype.map.call(new Uint8Array(h),function(b){return b.toString(16).padStart(2,'0');}).join('');renderAll();})
+          .catch(function(){});
+      }
+    }else if(textLike&&file.size<2*1048576){
+      file.text().then(function(txt){rec.content=txt;rec.dupKey='txt:'+hashText(txt);finish();}).catch(finish);
+    }else finish();
+  });
+}
+
+/* ---------- search ---------- */
+function doSearch(){
+  var q=document.getElementById('searchInput').value.trim().toLowerCase();
+  var box=document.getElementById('searchResults');
+  if(!q){box.innerHTML='';return;}
+  var hits=[];
+  files.forEach(function(f){
+    var hay=(f.name+'\n'+(f.content||'')).toLowerCase();
+    var count=hay.split(q).length-1;
+    if(count>0){
+      var idx=(f.content||'').toLowerCase().indexOf(q);
+      var snippet=idx>-1?f.content.slice(Math.max(0,idx-60),idx+q.length+80):f.name;
+      hits.push({f:f,count:count,snippet:snippet});
+    }
+  });
+  if(!hits.length){box.innerHTML='<div class="empty">'+t('noResults')+'</div>';return;}
+  box.innerHTML='<p class="mut" style="margin-top:12px">“'+esc(q)+'” '+t('foundIn')+' '+hits.length+' '+(LANG==='ur'?'files mein':'file(s)')+'</p>'+hits.map(function(h){
+    var sn=esc(h.snippet).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>');
+    return '<div class="result"><b>'+ICONS[h.f.cat]+' '+esc(h.f.name)+'</b> <span class="pill">'+h.count+' '+t('matches')+'</span><br>'+sn+'</div>';
+  }).join('');
+}
+document.getElementById('searchInput').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
+function applyPlan(){files.forEach(function(f){f.organized=true;});document.getElementById('orgStatus').textContent=t('applied');renderAll();}
+
+loadSamples();
+setLang('en');
+</script>
+</body>
+</html>
