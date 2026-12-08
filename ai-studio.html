@@ -52,7 +52,7 @@ body.light .card{background:#fff;border:1px solid #e2e8f0}
 <div class="sp"></div><a class="nav" href="index.html">🏠 <span data-en="All Tools" data-ur="تمام ٹولز">All Tools</span></a>
 <a class="nav" href="blog.html">📝 Blog</a></nav>
 <main class="main">
-<div class="notice" id="notice">⏳ <b>AI backend connecting soon.</b> The free AI service is being connected — chat, research and image generation will start working once it is live. No fake answers here.</div>
+<div class="notice" id="notice">✅ <b>AI Assistant is live.</b> Chat works on the free tier with rate limits. Research and image generation are not active yet.</div>
 
 <section class="panel on" id="p-assistant">
 <div class="chips">
@@ -60,7 +60,7 @@ body.light .card{background:#fff;border:1px solid #e2e8f0}
 <button class="chip" data-q="Write a short product caption">Write a caption</button>
 <button class="chip" data-q="مجھے اردو میں سمجھائیں">اردو میں سمجھائیں</button>
 </div>
-<div class="msgs" id="msgs"><div class="msg bot" id="welcome">Assalam-o-Alaikum! I am your QuickTools AI Assistant. Ask me anything in English or Urdu — the AI backend is connecting soon, so answers will begin shortly.</div></div>
+<div class="msgs" id="msgs"><div class="msg bot" id="welcome">Assalam-o-Alaikum! I am your QuickTools AI Assistant. Ask me anything in English or Urdu — ask me anything.</div></div>
 <div class="composer"><textarea id="inp" placeholder="Type your message… / اپنا پیغام لکھیں…" aria-label="Message"></textarea><button class="send" id="send">Send</button></div>
 <p class="small">Privacy: when live, prompts are sent to the AI provider to generate answers. Chat history stays only in your browser. Do not share passwords or private documents.</p>
 </section>
@@ -82,14 +82,14 @@ function addMsg(text,me){var d=document.createElement('div');d.className='msg '+
 var hist=[];try{hist=JSON.parse(localStorage.getItem('qt-chat')||'[]')}catch(e){hist=[]}
 hist.forEach(function(m){addMsg(m.text,m.role==='user')});
 function save(){localStorage.setItem('qt-chat',JSON.stringify(hist.slice(-40)))}
-var API=''; /* backend endpoint set here once Cloudflare Worker is live */
+var API='https://quicktools-ai.rajoka1870.workers.dev'; /* backend endpoint set here once Cloudflare Worker is live */
 function sendMsg(){
  var t=$('inp').value.trim();if(!t)return;$('inp').value='';
  addMsg(t,true);hist.push({role:'user',text:t});save();
  if(!API){var reply='⏳ AI backend connecting soon — your message is saved in this browser, and answers will start once the free AI service is connected. Please try again shortly. / AI سروس جلد کنیکٹ ہو رہی ہے، براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔';addMsg(reply,false);hist.push({role:'model',text:reply});save();return}
  var wait=addMsg('…',false);
  fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history:hist.slice(-10),mode:'auto'})})
- .then(function(r){return r.json()}).then(function(d){wait.textContent=d.answer||'Free quota unavailable right now — please try later.';hist.push({role:'model',text:wait.textContent});save()})
+ .then(function(r){return r.json()}).then(function(d){wait.textContent=d.reply||d.answer||'Free quota unavailable right now — please try later.';hist.push({role:'model',text:wait.textContent});save()})
  .catch(function(){wait.textContent='Network/quota issue — please try later.'});
 }
 $('send').onclick=sendMsg;
