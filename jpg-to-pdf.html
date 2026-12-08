@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JPG to PDF Converter Free — QuickTools</title><meta name="description" content="Convert JPG/PNG images to a PDF file.">
+<link rel="canonical" href="https://hayat1870.github.io/jpg-to-pdf.html"><link rel="stylesheet" href="assets/style.css"><script async src="https://www.googletagmanager.com/gtag/js?id=G-GPKKBNP26H"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-GPKKBNP26H');</script></head><body>
+<header><a href="index.html">⚡ QuickTools</a><nav><a href="index.html">Home</a><a href="ai-tools.html">AI Tools</a><a href="ai-studio.html">AI Studio</a><a href="blog.html">Blog</a><a href="services.html">Hire Us</a><a href="contact.html">Contact</a></nav></header>
+<main><h1>JPG to PDF Converter Free</h1><p class="sub">Convert JPG/PNG images to a PDF file. 100% private — everything runs in your browser.</p>
+<div class="tool"><input type="file" id="f" accept="image/*" multiple><button id="go">Create PDF</button><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><div class="result" id="out" hidden></div></div>
+<h2>How to use</h2><p>Use the tool above — it works instantly on phone or computer, no sign-up, and your files never leave your device.</p>
+<h2>Frequently asked questions</h2><h3>Multiple images?</h3><p>Yes, select many — each becomes a page.</p>
+<p><a href="index.html">← Browse all free tools</a></p></main><footer><span>© 2026 QuickTools</span></footer>
+<script>go.onclick=async()=>{const {jsPDF}=window.jspdf;const doc=new jsPDF();let first=true;for(const file of f.files){const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});if(!first)doc.addPage();first=false;doc.addImage(url,'JPEG',10,10,190,0)}doc.save('quicktools.pdf')};</script></body></html>
