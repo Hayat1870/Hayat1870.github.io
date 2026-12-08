@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI File Detective Demo — Find, Understand & Organize Your Files</title>
-<meta name="description" content="AI File Detective demo: upload files to analyze type, size and content, find duplicates, search inside files and get smart organize suggestions.">
+<title>AI File Detective — Find Duplicates & Organize Files | QuickTools</title>
+<meta name="description" content="Analyze files, find duplicates, search inside documents and get smart organize suggestions. Free AI file detective demo, private in your browser.">
+<meta name="keywords" content="AI file organizer, duplicate file finder, search inside files, file manager tool, organize documents">
+<link rel="canonical" href="https://hayat1870.github.io/filedetective-demo.html">
+<meta property="og:title" content="AI File Detective — Find Duplicates & Organize Files | QuickTools"><meta property="og:description" content="Analyze files, find duplicates, search inside documents and get smart organize suggestions. Free AI file detective demo, private in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://hayat1870.github.io/filedetective-demo.html">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--acc:#6d28d9;--acc2:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626}
@@ -80,6 +83,7 @@ mark{background:#fde68a;padding:0 2px;border-radius:3px}
 footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 0 20px;line-height:1.6}
 .empty{text-align:center;color:var(--mut);padding:22px;font-size:14px}
 @media(max-width:860px){.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}main{padding:14px}h1{font-size:21px}}
+.lang-select{background:#fff;border:1px solid #d7dee8;border-radius:999px;padding:9px 34px 9px 16px;font-weight:700;font-size:13.5px;cursor:pointer;color:#1f2937;font-family:inherit;box-shadow:0 2px 10px rgba(15,42,67,.06)}
 </style>
 </head>
 <body>
@@ -97,10 +101,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 0 20px;li
   <main>
     <div class="top">
       <h1><span data-k="title">AI File Detective</span><span class="badge">DEMO</span></h1>
-      <div class="lang">
-        <button id="langEn" class="on" onclick="setLang('en')">English</button>
-        <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
-      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLang(this.value)"><option value="en" selected>English</option><option value="ur">Roman Urdu</option></select>
     </div>
     <p class="sub" data-k="sub">Upload files and the detective tells you what each file is, finds duplicates wasting space, searches inside documents, and suggests a clean folder plan.</p>
 
@@ -239,8 +240,7 @@ folders:{Document:'Documents',Spreadsheet:'Spreadsheets',Presentation:'Presentat
 };
 function t(k){return T[LANG][k]||k;}
 function setLang(l){LANG=l;
-  document.getElementById('langEn').classList.toggle('on',l==='en');
-  document.getElementById('langUr').classList.toggle('on',l==='ur');
+  document.getElementById('langSelect').value=l;
   document.querySelectorAll('[data-k]').forEach(function(el){el.textContent=t(el.getAttribute('data-k'));});
   document.querySelectorAll('[data-kph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-kph'));});
   renderAll();

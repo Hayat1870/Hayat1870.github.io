@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Front Desk Demo — AI Receptionist for Clinics & Salons</title>
-<meta name="description" content="Demo: an AI receptionist that answers customers, shares services and timings, and takes bookings 24/7 — with a live dashboard for appointments and leads.">
+<title>AI Front Desk — AI Receptionist for Clinics, Salons & Businesses | QuickTools</title>
+<meta name="description" content="AI receptionist demo that answers customers, shares services and timings, and takes bookings 24/7 with a live appointments dashboard.">
+<meta name="keywords" content="AI receptionist, AI front desk, clinic booking software, salon booking system, appointment software">
+<link rel="canonical" href="https://hayat1870.github.io/frontdesk-demo.html">
+<meta property="og:title" content="AI Front Desk — AI Receptionist for Clinics, Salons & Businesses | QuickTools"><meta property="og:description" content="AI receptionist demo that answers customers, shares services and timings, and takes bookings 24/7 with a live appointments dashboard."><meta property="og:type" content="website"><meta property="og:url" content="https://hayat1870.github.io/frontdesk-demo.html">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#14213d;--muted:#64748b;--bg:#f4f7fb;--card:#fff;--teal:#0d9488;--teal2:#14b8a6;--indigo:#4f46e5;--line:#e2e8f0;--amber:#f59e0b;--rose:#f43f5e;--green:#16a34a}
@@ -90,6 +93,7 @@ td{padding:10px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 10px 6px;line-height:1.6}
 @media(max-width:1020px){.grid{grid-template-columns:1fr}.chat{position:static}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.side{display:none}.main{padding:15px}.top h1{font-size:20px}#msgs{height:340px}table{font-size:12.5px}.hideS{display:none}}
+.lang-select{background:#fff;border:1px solid #d7dee8;border-radius:999px;padding:9px 34px 9px 16px;font-weight:700;font-size:13.5px;cursor:pointer;color:#1f2937;font-family:inherit;box-shadow:0 2px 10px rgba(15,42,67,.06)}
 </style>
 </head>
 <body>
@@ -110,10 +114,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 10px 6px
     <div class="top">
       <div><h1 id="bizName"></h1><p id="bizSub"></p></div>
       <div class="topright">
-        <div class="switch lang" role="tablist" aria-label="Language">
-          <button id="langEn" class="on" onclick="setLang('en')">English</button>
-          <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
-        </div>
+        <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLang(this.value)"><option value="en" selected>English</option><option value="ur">Roman Urdu</option></select>
         <div class="switch" role="tablist">
           <button id="swClinic" class="on" onclick="setBiz('clinic')"></button>
           <button id="swSalon" onclick="setBiz('salon')"></button>
@@ -243,7 +244,7 @@ function render(){
 }
 function resetChat(){hist=[];chatCount=0;$('msgs').innerHTML='';render();addMsg(L().greeting,false)}
 function setBiz(k){cur=k;$('swClinic').classList.toggle('on',k==='clinic');$('swSalon').classList.toggle('on',k==='salon');resetChat()}
-function setLang(k){lang=k;$('langEn').classList.toggle('on',k==='en');$('langUr').classList.toggle('on',k==='ur');try{localStorage.setItem('frontdesk-lang',k)}catch(e){}resetChat()}
+function setLang(k){lang=k;document.getElementById('langSelect').value=k;try{localStorage.setItem('frontdesk-lang',k)}catch(e){}resetChat()}
 function askChip(el){$('inp').value=el.textContent;sendMsg()}
 function localAnswer(text){
  var b=BIZ[cur],l=L(),q=text.toLowerCase(),en=lang==='en';
@@ -290,7 +291,7 @@ function submitBook(){
  addMsg(lang==='en'?'✅ Booking confirmed, '+name+'! '+svc+' at '+time+'. It is now on the dashboard, and the team will send a WhatsApp reminder to '+phone+'. Thank you!':'✅ Booking confirm ho gayi, '+name+'! '+svc+' — '+time+' par. Dashboard mein appointment nazar aa rahi hai, aur team WhatsApp ('+phone+') par reminder bhejegi. Shukriya!',false);
  $('chatbox').scrollIntoView({behavior:'smooth',block:'center'});
 }
-$('langEn').classList.toggle('on',lang==='en');$('langUr').classList.toggle('on',lang==='ur');
+document.getElementById('langSelect').value=lang;
 resetChat();
 </script>
 </body>

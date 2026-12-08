@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Software Builder Demo — Describe Your Business, Get Working Software</title>
-<meta name="description" content="AI Software Builder demo: describe your business in simple words, get an app blueprint, then preview a generated inventory, sales and service management app.">
+<title>AI Software Builder — Turn Business Ideas Into Working Software | QuickTools</title>
+<meta name="description" content="Describe your business in simple words and get an AI blueprint plus a working inventory, sales and service app preview. Free demo by QuickTools.">
+<meta name="keywords" content="AI software builder, business app generator, inventory software, sales management software, custom business software">
+<link rel="canonical" href="https://hayat1870.github.io/builder-demo.html">
+<meta property="og:title" content="AI Software Builder — Turn Business Ideas Into Working Software | QuickTools"><meta property="og:description" content="Describe your business in simple words and get an AI blueprint plus a working inventory, sales and service app preview. Free demo by QuickTools."><meta property="og:type" content="website"><meta property="og:url" content="https://hayat1870.github.io/builder-demo.html">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--acc:#6d28d9;--acc2:#2563eb;--ok:#059669;--warn:#d97706}
@@ -119,6 +122,7 @@ td{padding:11px 13px;border-top:1px solid var(--line)}
 .foot{color:var(--mut);font-size:12.5px;text-align:center;line-height:1.7;padding-bottom:10px}
 @media(max-width:900px){.side{display:none}.stats{grid-template-columns:1fr 1fr}.mods,.bpGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 @media(max-width:600px){main{padding:14px}.mods,.bpGrid,.appStats{grid-template-columns:1fr}.appSide{width:128px;flex-basis:128px}.hideS{display:none}h1{font-size:21px}}
+.lang-select{background:#fff;border:1px solid #d7dee8;border-radius:999px;padding:9px 34px 9px 16px;font-weight:700;font-size:13.5px;cursor:pointer;color:#1f2937;font-family:inherit;box-shadow:0 2px 10px rgba(15,42,67,.06)}
 </style>
 </head>
 <body>
@@ -137,10 +141,7 @@ td{padding:11px 13px;border-top:1px solid var(--line)}
   <main>
     <div class="top">
       <h1><span data-t="h1"></span><span class="badge">DEMO</span></h1>
-      <div class="langSw">
-        <button id="langEn" class="on" onclick="setLang('en')">English</button>
-        <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
-      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLang(this.value)"><option value="en" selected>English</option><option value="ur">Roman Urdu</option></select>
     </div>
     <p class="sub" data-t="sub"></p>
 
@@ -511,7 +512,7 @@ function addProject(){
  renderProjects();
 }
 function setLang(k){
- lang=k;$('langEn').classList.toggle('on',k==='en');$('langUr').classList.toggle('on',k==='ur');
+ lang=k;document.getElementById('langSelect').value=k;
  applyText();
 }
 $('newRec').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRecord()}});

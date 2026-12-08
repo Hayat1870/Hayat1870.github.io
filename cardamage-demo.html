@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Car Damage Inspector — Demo | QuickTools</title>
-<meta name="description" content="Demo of an AI car damage inspector: upload a car photo in your browser, mark dents, scratches, cracks and paint damage, and generate a sample repair report.">
+<title>AI Car Damage Inspector — Photo Damage Report for Workshops | QuickTools</title>
+<meta name="description" content="Upload a car photo, mark dents, scratches and cracks, and generate a damage report with repair estimate. Free demo for workshops.">
+<meta name="keywords" content="AI car damage inspector, car damage estimate, dent scratch report, workshop software, vehicle inspection tool">
+<link rel="canonical" href="https://hayat1870.github.io/cardamage-demo.html">
+<meta property="og:title" content="AI Car Damage Inspector — Photo Damage Report for Workshops | QuickTools"><meta property="og:description" content="Upload a car photo, mark dents, scratches and cracks, and generate a damage report with repair estimate. Free demo for workshops."><meta property="og:type" content="website"><meta property="og:url" content="https://hayat1870.github.io/cardamage-demo.html">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f3f5f9;--acc:#ea580c;--acc2:#b45309;--navy:#0b1220;--ok:#059669;--warn:#d97706;--bad:#dc2626;--blue:#2563eb}
@@ -131,6 +134,7 @@ body{background:#fff}main{padding:0;max-width:none}
 .card{border:0;padding:8px 0;page-break-inside:avoid}
 .photoWrap{max-height:340px}
 }
+.lang-select{background:#fff;border:1px solid #d7dee8;border-radius:999px;padding:9px 34px 9px 16px;font-weight:700;font-size:13.5px;cursor:pointer;color:#1f2937;font-family:inherit;box-shadow:0 2px 10px rgba(15,42,67,.06)}
 </style>
 </head>
 <body>
@@ -151,10 +155,7 @@ body{background:#fff}main{padding:0;max-width:none}
 <main>
   <div class="top">
     <h1><span data-i18n="title">AI Car Damage Inspector</span><span class="badge">DEMO</span></h1>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="langEn" class="on" type="button">English</button>
-      <button id="langUr" type="button">Roman Urdu</button>
-    </div>
+    <select id="langSelect" class="lang-select" aria-label="Language" onchange="applyLang(this.value)"><option value="en" selected>English</option><option value="ur">Roman Urdu</option></select>
   </div>
   <p class="sub" data-i18n="subtitle">Upload a car photo, mark the damage, and get a clear condition score with a parts-by-parts repair estimate — useful for workshops, car sellers, buyers and insurance pre-checks.</p>
 
@@ -667,8 +668,7 @@ function loadHistory(i){
 function applyLang(next){
   lang = next;
   document.documentElement.lang = next === "ur" ? "ur" : "en";
-  $("langEn").classList.toggle("on", next === "en");
-  $("langUr").classList.toggle("on", next === "ur");
+  document.getElementById('langSelect').value=next;
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
     el.textContent = t(el.getAttribute("data-i18n"));
   });
@@ -678,8 +678,6 @@ function applyLang(next){
   buildPartOptions();
   renderAll(true);
 }
-$("langEn").addEventListener("click", function(){ applyLang("en"); });
-$("langUr").addEventListener("click", function(){ applyLang("ur"); });
 
 Array.prototype.forEach.call(document.querySelectorAll(".nav"), function(nav){
   nav.addEventListener("click", function(){
