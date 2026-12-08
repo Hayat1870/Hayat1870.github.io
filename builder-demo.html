@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Software Builder Demo — Describe Your Business, Get Working Software</title>
+<meta name="description" content="AI Software Builder demo: describe your business in simple words, get an app blueprint, then preview a generated inventory, sales and service management app.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--acc:#6d28d9;--acc2:#2563eb;--ok:#059669;--warn:#d97706}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc2);text-decoration:none}
+.layout{display:flex;min-height:100vh}
+/* Sidebar */
+.side{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#141033,#1e1b4b 60%,#172554);color:#c7d2fe;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:19px;font-weight:800;color:#fff;line-height:1.25}
+.logo span{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sideSub{font-size:12px;color:#a5b4fc;margin:4px 0 18px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#c7d2fe;cursor:pointer}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.plan{margin-top:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.55;color:#e0e7ff}
+/* Main */
+main{flex:1;padding:22px;max-width:1180px;margin:0 auto;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:26px;font-weight:800}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;vertical-align:middle;margin-left:8px;letter-spacing:.5px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+.langSw{display:flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}
+.langSw button{border:0;background:transparent;padding:7px 16px;border-radius:99px;font-weight:700;font-size:13px;cursor:pointer;color:var(--mut)}
+.langSw button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .ic{font-size:22px}
+.stat b{font-size:26px;display:block;margin:4px 0 0}
+.stat small{color:var(--mut);font-weight:600}
+.stat .up{color:var(--ok);font-size:12px;font-weight:700}
+/* Stepper */
+.steps{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.step{flex:1;min-width:150px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center}
+.step .n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#e2e8f0;color:var(--mut);display:grid;place-items:center;font-size:13px}
+.step.on{border-color:var(--acc);color:var(--ink)}
+.step.on .n{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.step.done{border-color:var(--ok);color:var(--ink)}
+.step.done .n{background:var(--ok);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.card h2{font-size:18px;margin-bottom:4px}
+.hint{color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:13px;font-weight:700;display:block;margin:0 0 6px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;background:#fbfcfe}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #c4b5fd;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{border:1.5px solid #ddd6fe;background:#f5f3ff;color:#5b21b6;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.chip:hover{background:#ede9fe}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.mod{border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s;background:#fbfcfe}
+.mod:hover{border-color:#c4b5fd}
+.mod.sel{border-color:var(--acc);background:#f5f3ff;box-shadow:0 4px 14px rgba(109,40,217,.12)}
+.mod .ic{font-size:24px}
+.mod b{display:block;margin:6px 0 3px;font-size:15px}
+.mod small{color:var(--mut);line-height:1.45;display:block;font-size:12.5px}
+.mod .tick{float:right;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff}
+.mod.sel .tick{background:var(--acc);border-color:var(--acc)}
+.btn{border:0;cursor:pointer;border-radius:13px;padding:14px 22px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid #ddd6fe;box-shadow:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.modeNote{font-size:12px;color:var(--mut)}
+/* Blueprint */
+.hidden{display:none!important}
+.bpHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:800}
+.pill.ai{background:#ede9fe;color:#5b21b6}.pill.demo{background:#fef3c7;color:#92400e}.pill.ok{background:#d1fae5;color:#065f46}
+.bpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.bpBox{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fbfcfe}
+.bpBox h3{font-size:14px;margin-bottom:9px}
+.bpBox ul{list-style:none;font-size:13px;line-height:1.9;color:#334155}
+.bpBox li:before{content:"✓ ";color:var(--ok);font-weight:800}
+code{background:#eef2ff;color:#3730a3;padding:1px 7px;border-radius:6px;font-size:12px}
+.aiText{white-space:pre-wrap;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:15px;font-size:13.5px;line-height:1.65;margin-top:14px}
+/* Progress */
+.prog{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:14px 0 10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .5s}
+.genLog{font-size:13.5px;line-height:2;color:#334155}
+.genLog .done{color:var(--ok);font-weight:700}
+/* Preview app */
+.frame{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,.10)}
+.frameBar{background:#e8ecf5;padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
+.dot{width:11px;height:11px;border-radius:50%}
+.url{background:#fff;border-radius:8px;padding:4px 12px;flex:1;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app{display:flex;min-height:430px;background:#f8fafc}
+.appSide{width:190px;flex:0 0 190px;background:#111827;color:#d1d5db;padding:16px 12px}
+.appSide .an{color:#fff;font-weight:800;font-size:15px;line-height:1.3;margin-bottom:2px}
+.appSide .at{font-size:11px;color:#9ca3af;margin-bottom:16px}
+.appNav{padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:3px}
+.appNav:hover{background:rgba(255,255,255,.08)}
+.appNav.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.appMain{flex:1;padding:18px;min-width:0}
+.appStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.appStat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.appStat b{font-size:21px;display:block}
+.appStat small{color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+th{text-align:left;background:#f1f5f9;padding:11px 13px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+td{padding:11px 13px;border-top:1px solid var(--line)}
+.st{padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.st.ok{background:#d1fae5;color:#065f46}.st.low{background:#fee2e2;color:#991b1b}.st.wait{background:#fef3c7;color:#92400e}
+.addRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.addRow input{flex:1;min-width:160px}
+.addRow .btn{padding:11px 18px;font-size:14px}
+.proj{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;background:#fbfcfe}
+.proj small{color:var(--mut);display:block;margin-top:2px}
+.cta{background:linear-gradient(120deg,#4c1d95,#1d4ed8);color:#fff;border-radius:18px;padding:24px;margin-bottom:16px}
+.cta h2{margin-bottom:6px}.cta p{color:#ddd6fe;line-height:1.6;font-size:14.5px;margin-bottom:16px}
+.wa{display:inline-block;background:#22c55e;color:#fff;font-weight:800;padding:13px 22px;border-radius:13px}
+.foot{color:var(--mut);font-size:12.5px;text-align:center;line-height:1.7;padding-bottom:10px}
+@media(max-width:900px){.side{display:none}.stats{grid-template-columns:1fr 1fr}.mods,.bpGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:14px}.mods,.bpGrid,.appStats{grid-template-columns:1fr}.appSide{width:128px;flex-basis:128px}.hideS{display:none}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="logo">🤖 AI <span>Software Builder</span></div>
+    <div class="sideSub" data-t="sideSub"></div>
+    <div class="nav on" data-t="navDash"></div>
+    <div class="nav" data-t="navCreate"></div>
+    <div class="nav" data-t="navProj"></div>
+    <div class="nav" data-t="navTpl"></div>
+    <div class="nav" data-t="navSet"></div>
+    <div class="plan" id="planBox"></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1><span data-t="h1"></span><span class="badge">DEMO</span></h1>
+      <div class="langSw">
+        <button id="langEn" class="on" onclick="setLang('en')">English</button>
+        <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
+      </div>
+    </div>
+    <p class="sub" data-t="sub"></p>
+
+    <div class="stats">
+      <div class="stat"><span class="ic">🧩</span><b id="stApps">3</b><small data-t="stAppsL"></small><div class="up" data-t="stAppsS"></div></div>
+      <div class="stat"><span class="ic">🚀</span><b id="stActive">3</b><small data-t="stActiveL"></small><div class="up" data-t="stActiveS"></div></div>
+      <div class="stat"><span class="ic">⚙️</span><b>6</b><small data-t="stModsL"></small><div class="up" data-t="stModsS"></div></div>
+      <div class="stat"><span class="ic">⏱️</span><b data-t="stTimeV"></b><small data-t="stTimeL"></small><div class="up" data-t="stTimeS"></div></div>
+    </div>
+
+    <div class="steps">
+      <div class="step on" id="step1"><span class="n">1</span><span data-t="step1"></span></div>
+      <div class="step" id="step2"><span class="n">2</span><span data-t="step2"></span></div>
+      <div class="step" id="step3"><span class="n">3</span><span data-t="step3"></span></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="card" id="cardDescribe">
+      <h2 data-t="dH"></h2>
+      <p class="hint" data-t="dHint"></p>
+      <div class="grid2">
+        <div><label data-t="lblName"></label><input type="text" id="bizName"></div>
+        <div><label data-t="lblType"></label><select id="bizType"></select></div>
+      </div>
+      <div style="margin-top:14px">
+        <label data-t="lblDesc"></label>
+        <textarea id="bizDesc"></textarea>
+        <div class="chips" id="exChips"></div>
+      </div>
+      <div style="margin-top:16px">
+        <label data-t="lblMods"></label>
+        <div class="mods" id="modGrid"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="bpBtn" onclick="makeBlueprint()"></button>
+        <span class="modeNote" id="modeNote"></span>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card hidden" id="cardBlueprint">
+      <div class="bpHead">
+        <h2><span data-t="bpH"></span> — <span id="bpAppName"></span></h2>
+        <span class="pill ai" id="bpPill"></span>
+      </div>
+      <p class="hint" id="bpSummary"></p>
+      <div class="bpGrid" id="bpGrid"></div>
+      <div class="aiText hidden" id="aiText"></div>
+      <div class="row">
+        <button class="btn" id="genBtn" onclick="generateApp()"></button>
+        <button class="btn ghost" onclick="backToDescribe()" data-t="bpBack"></button>
+      </div>
+      <div id="genBox" class="hidden">
+        <div class="prog"><i id="progBar"></i></div>
+        <div class="genLog" id="genLog"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card hidden" id="cardPreview">
+      <h2 data-t="pvH"></h2>
+      <p class="hint" data-t="pvHint"></p>
+      <div class="frame">
+        <div class="frameBar">
+          <span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>
+          <span class="url" id="appUrl"></span>
+          <span class="pill ok" data-t="pvLive"></span>
+        </div>
+        <div class="app">
+          <div class="appSide">
+            <div class="an" id="appName"></div>
+            <div class="at" id="appType"></div>
+            <div id="appNavs"></div>
+          </div>
+          <div class="appMain">
+            <div class="appStats" id="appStats"></div>
+            <div style="overflow-x:auto"><table>
+              <thead><tr id="appHead"></tr></thead>
+              <tbody id="appBody"></tbody>
+            </table></div>
+            <div class="addRow">
+              <input type="text" id="newRec">
+              <button class="btn" onclick="addRecord()" data-t="addBtn"></button>
+            </div>
+            <p class="modeNote" style="margin-top:10px" data-t="pvNote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="card">
+      <h2 data-t="projH"></h2>
+      <p class="hint" data-t="projHint"></p>
+      <div id="projList"></div>
+    </section>
+
+    <div class="cta">
+      <h2 data-t="ctaH"></h2>
+      <p data-t="ctaP"></p>
+      <a class="wa" href="https://wa.me/923000000000" target="_blank" rel="noopener" data-t="wa"></a>
+    </div>
+    <p class="foot" id="foot"></p>
+  </main>
+</div>
+
+<script>
+var API='https://quicktools-ai.rajoka1870.workers.dev';
+var lang='en', selected={inventory:true,sales:true,service:false,purchase:false,accounting:false,hr:false};
+var built=null, curMod='dashboard', appData={};
+
+var MODS={
+ inventory:{ic:'📦',en:['Inventory','Products, stock in/out, low-stock alerts'],ur:['Inventory (Stock)','Products, stock in/out, low-stock alerts'],
+   feats:{en:['Product management','Categories','Stock in / out','Low-stock alerts'],ur:['Product management','Categories','Stock in / out','Low-stock alerts']},
+   tables:['products','categories','stock_moves'],
+   cols:{en:['Product','Category','Stock','Status'],ur:['Product','Category','Stock','Status']},
+   rows:[['Wireless Mouse','Accessories','142','ok'],['USB-C Cable','Accessories','18','low'],['Notebook A5','Stationery','320','ok'],['Office Chair','Furniture','7','low']],
+   stats:{en:[['Total Products','1,248'],['In Stock','1,196'],['Low Stock','12']],ur:[['Total Products','1,248'],['Stock Mein','1,196'],['Low Stock','12']]}},
+ sales:{ic:'🧾',en:['Sales & Invoices','Customers, sales orders, invoices, payments'],ur:['Sales & Invoices','Customers, sales orders, invoices, payments'],
+   feats:{en:['Customer records','Sales orders','Invoices','Payment tracking'],ur:['Customer records','Sales orders','Invoices','Payment tracking']},
+   tables:['customers','sales_orders','invoices','payments'],
+   cols:{en:['Invoice','Customer','Amount','Status'],ur:['Invoice','Customer','Amount','Status']},
+   rows:[['INV-1042','Ahmed Traders','Rs 48,500','ok'],['INV-1043','City Mart','Rs 12,750','wait'],['INV-1044','Noor Enterprises','Rs 96,200','ok'],['INV-1045','Bilal Store','Rs 7,400','wait']],
+   stats:{en:[["Today's Sales",'Rs 1.24L'],['Orders Today','38'],['Pending Payments','6']],ur:[['Aaj ki Sales','Rs 1.24L'],['Aaj ke Orders','38'],['Pending Payments','6']]}},
+ purchase:{ic:'🛒',en:['Purchases','Suppliers, purchase orders, receiving'],ur:['Purchases (Kharidari)','Suppliers, purchase orders, receiving'],
+   feats:{en:['Supplier records','Purchase orders','Goods receiving','Purchase history'],ur:['Supplier records','Purchase orders','Goods receiving','Purchase history']},
+   tables:['suppliers','purchase_orders','receiving'],
+   cols:{en:['PO No.','Supplier','Amount','Status'],ur:['PO No.','Supplier','Amount','Status']},
+   rows:[['PO-221','Metro Wholesale','Rs 2,10,000','ok'],['PO-222','Tech Distributors','Rs 85,600','wait'],['PO-223','Paper House','Rs 31,200','ok']],
+   stats:{en:[['Suppliers','24'],['Open POs','5'],['This Month','Rs 6.8L']],ur:[['Suppliers','24'],['Open POs','5'],['Is Mahine','Rs 6.8L']]}},
+ accounting:{ic:'💰',en:['Accounting','Income, expenses, cash/bank, reports'],ur:['Accounting (Hisab Kitab)','Income, expenses, cash/bank, reports'],
+   feats:{en:['Income & expenses','Cash and bank','Receivables / payables','Financial reports'],ur:['Income & expenses','Cash aur bank','Receivables / payables','Financial reports']},
+   tables:['accounts','transactions','receivables'],
+   cols:{en:['Date','Description','Type','Amount'],ur:['Date','Tafseel','Type','Amount']},
+   rows:[['08 Dec','Counter sales','Income','Rs 42,300'],['08 Dec','Shop rent','Expense','Rs 35,000'],['07 Dec','Supplier payment','Expense','Rs 85,600'],['07 Dec','Online orders','Income','Rs 18,950']],
+   stats:{en:[['Cash Balance','Rs 2.46L'],['Income (Month)','Rs 9.3L'],['Expenses (Month)','Rs 6.1L']],ur:[['Cash Balance','Rs 2.46L'],['Income (Mahina)','Rs 9.3L'],['Expenses (Mahina)','Rs 6.1L']]}},
+ hr:{ic:'👥',en:['HR & Staff','Employees, attendance, leave, payroll'],ur:['HR & Staff','Employees, attendance, leave, payroll'],
+   feats:{en:['Employee records','Attendance','Leave management','Payroll'],ur:['Employee records','Attendance (Hazri)','Leave management','Payroll (Tankhwah)']},
+   tables:['employees','attendance','payroll'],
+   cols:{en:['Employee','Role','Today','Status'],ur:['Employee','Role','Aaj','Status']},
+   rows:[['Usman Ali','Salesman','Present','ok'],['Fatima Noor','Cashier','Present','ok'],['Hassan Javed','Store Keeper','On Leave','wait'],['Maryam Aslam','Accountant','Present','ok']],
+   stats:{en:[['Employees','14'],['Present Today','12'],['On Leave','2']],ur:[['Employees','14'],['Aaj Present','12'],['Leave Par','2']]}},
+ service:{ic:'🔧',en:['Service Jobs','Service requests, job tracking, job invoices'],ur:['Service Jobs','Service requests, job tracking, job invoices'],
+   feats:{en:['Customer records','Service requests','Job tracking','Service invoices'],ur:['Customer records','Service requests','Job tracking','Service invoices']},
+   tables:['service_customers','jobs','job_invoices'],
+   cols:{en:['Job No.','Customer','Work','Status'],ur:['Job No.','Customer','Kaam','Status']},
+   rows:[['JOB-118','Ali Hamza','AC gas refill','ok'],['JOB-119','Sana Tariq','Fridge repair','wait'],['JOB-120','City Clinic','Washer motor','wait'],['JOB-121','Imran Sheikh','Geyser element','ok']],
+   stats:{en:[['Open Jobs','9'],['Done Today','6'],['Pending','3']],ur:[['Open Jobs','9'],['Aaj Complete','6'],['Pending','3']]}}
+};
+var ORDER=['inventory','sales','purchase','accounting','hr','service'];
+
+var T={
+en:{sideSub:'Turn business ideas into working software',navDash:'📊 Dashboard',navCreate:'✨ Create New App',navProj:'🗂️ My Projects',navTpl:'🧩 Templates',navSet:'⚙️ Settings',
+plan:'<b>Build once, sell many times.</b><br>One builder generates custom software for every client — retail, clinic, salon, service company and more.',
+h1:'AI Software Builder',sub:'Describe your business in simple words — the AI designs a blueprint and generates a working app preview for you.',
+stAppsL:'Apps Generated',stAppsS:'▲ Demo data',stActiveL:'Active Projects',stActiveS:'▲ Each with own database',stModsL:'Ready Modules',stModsS:'Pick only what you need',stTimeV:'Minutes',stTimeL:'Idea → Working App',stTimeS:'Not weeks of coding',
+step1:'Describe Your Business',step2:'AI Blueprint',step3:'Generated App Preview',
+dH:'✨ Describe Your Business',dHint:'Tell the AI what your business does and what you need. It identifies the business type, modules and database automatically.',
+lblName:'Business Name',namePh:'e.g. Ahmed Electronics',lblType:'Business Type',lblDesc:'What software do you need?',descPh:'e.g. Build an inventory and sales system for my retail shop. I need product management, stock tracking, sales invoices, suppliers and monthly reports.',
+lblMods:'Choose Modules (tap to select)',bpBtn:'🤖 Generate Blueprint with AI',
+mode:'Live AI designs the blueprint when available; otherwise the demo builds it instantly from your selections.',
+examples:['Retail shop: inventory + sales invoices','Cooling service: job tracking + customers','Clinic: appointments + billing + staff'],
+types:['Retail Shop','Wholesale Distributor','Service Company','Clinic / Hospital','Salon / Beauty','Restaurant','Other Business'],
+bpH:'📐 App Blueprint',bpPillAI:'🤖 Designed by live AI',bpPillDemo:'⚡ Demo blueprint',
+bpSum:function(n,t,m){return 'A custom '+t.toLowerCase()+' application for '+n+' with '+m+' module(s). Review the blueprint, then generate the app.'},
+bpMods:'🧩 Modules & Features',bpDb:'🗄️ Database Tables',bpScreens:'🖥️ Screens',bpStack:'⚙️ Technology',
+screens:['Dashboard','Login & Users','Reports','Settings','Backup & Restore'],
+stack:['Python + FastAPI backend','SQLite database (own per client)','HTML / CSS / JavaScript frontend','Runs locally or online'],
+genBtn:'🚀 Approve Blueprint & Generate App',bpBack:'← Change Requirements',
+genSteps:['Creating project folder…','Generating database & tables…','Building backend (Python / FastAPI)…','Building screens & forms…','Running validation tests…','App ready ✓'],
+pvH:'🖥️ Your Generated App — Live Preview',pvHint:'This is your app. Switch modules on the left and try adding a record — it appears in the table instantly.',
+pvLive:'● LIVE PREVIEW',addBtn:'＋ Add Record',pvNote:'Sample data shown. Your real app will have your own products, customers and records.',
+dash:'📊 Dashboard',addPh:'Type a name / item and press Add…',newRec:'New',addedOk:'Added just now',
+dashStats:[['Total Records','2,431'],['This Month','Rs 9.3L'],['Active Users','5']],
+dashCols:['Module','Records','Last Activity','Status'],dashRows:[],active:'Active',
+projH:'🗂️ My Projects',projHint:'Every client gets a separate project, database and branding — generated by the same builder.',
+projSeed:[['Ahmed Electronics','Retail Shop · Inventory + Sales','ok'],['City Care Clinic','Clinic · Service + HR','ok'],['Cool Point Services','Service Company · Jobs + Accounting','ok']],
+justBuilt:'Just generated by you',open:'Open',
+ctaH:'Want software like this for your business?',ctaP:'Describe your business on WhatsApp and I will build your custom system — inventory, sales, service jobs, accounting and more. One builder, software made exactly for your work.',
+wa:'💬 Chat on WhatsApp',
+foot:'This is a demo — names, numbers and data are samples. Your real business software will be built with your own details.<br><a href="website-service.html">← Back to Website Service</a> · <a href="frontdesk-demo.html">AI Front Desk Demo</a>',
+alertMod:'Please select at least one module.',thinking:'🤖 AI is designing your blueprint…',quota:'AI quota is full — blueprint built in demo mode.',demoMode:'Demo mode: blueprint built instantly from your selections.'},
+ur:{sideSub:'Business idea ko working software mein badlein',navDash:'📊 Dashboard',navCreate:'✨ Nayi App Banayein',navProj:'🗂️ Mere Projects',navTpl:'🧩 Templates',navSet:'⚙️ Settings',
+plan:'<b>Build once, sell many times.</b><br>Ek hi builder har client ke liye custom software banata hai — retail, clinic, salon, service company aur bohat kuch.',
+h1:'AI Software Builder',sub:'Apna business asaan alfaaz mein batayein — AI blueprint design karke aapke liye working app ka preview bana deta hai.',
+stAppsL:'Apps Generated',stAppsS:'▲ Demo data',stActiveL:'Active Projects',stActiveS:'▲ Har ek ka apna database',stModsL:'Ready Modules',stModsS:'Sirf jo chahiye, wohi chunein',stTimeV:'Minutes',stTimeL:'Idea → Working App',stTimeS:'Hafton ki coding nahi',
+step1:'Apna Business Batayein',step2:'AI Blueprint',step3:'Generated App Preview',
+dH:'✨ Apna Business Batayein',dHint:'AI ko batayein aapka business kya hai aur kya chahiye. Business type, modules aur database khud pehchan lega.',
+lblName:'Business ka Naam',namePh:'Masalan: Ahmed Electronics',lblType:'Business Type',lblDesc:'Aapko kaisa software chahiye?',descPh:'Masalan: Meri retail shop ke liye inventory aur sales system banayein. Product management, stock tracking, sales invoices, suppliers aur monthly reports chahiye.',
+lblMods:'Modules Chunein (tap karein)',bpBtn:'🤖 AI se Blueprint Banayein',
+mode:'Live AI available ho to blueprint wohi design karta hai; warna demo aapki selection se foran bana deta hai.',
+examples:['Retail shop: inventory + sales invoices','Cooling service: job tracking + customers','Clinic: appointments + billing + staff'],
+types:['Retail Shop','Wholesale Distributor','Service Company','Clinic / Hospital','Salon / Beauty','Restaurant','Doosra Business'],
+bpH:'📐 App Blueprint',bpPillAI:'🤖 Live AI ne design kiya',bpPillDemo:'⚡ Demo blueprint',
+bpSum:function(n,t,m){return n+' ke liye custom '+t.toLowerCase()+' application, '+m+' module(s) ke saath. Blueprint check karein, phir app generate karein.'},
+bpMods:'🧩 Modules & Features',bpDb:'🗄️ Database Tables',bpScreens:'🖥️ Screens',bpStack:'⚙️ Technology',
+screens:['Dashboard','Login & Users','Reports','Settings','Backup & Restore'],
+stack:['Python + FastAPI backend','SQLite database (har client ka apna)','HTML / CSS / JavaScript frontend','Local ya online — dono chalta hai'],
+genBtn:'🚀 Blueprint Approve Karein & App Banayein',bpBack:'← Requirements Badlein',
+genSteps:['Project folder ban raha hai…','Database & tables ban rahe hain…','Backend ban raha hai (Python / FastAPI)…','Screens & forms ban rahe hain…','Validation tests chal rahe hain…','App tayyar hai ✓'],
+pvH:'🖥️ Aapki Generated App — Live Preview',pvHint:'Ye aapki app hai. Left se modules badlein aur record add karke dekhein — table mein foran nazar ayega.',
+pvLive:'● LIVE PREVIEW',addBtn:'＋ Record Add Karein',pvNote:'Sample data dikh raha hai. Asal app mein aapke apne products, customers aur records honge.',
+dash:'📊 Dashboard',addPh:'Naam / item likhein aur Add dabayein…',newRec:'New',addedOk:'Abhi add hua',
+dashStats:[['Total Records','2,431'],['Is Mahine','Rs 9.3L'],['Active Users','5']],
+dashCols:['Module','Records','Last Activity','Status'],dashRows:[],active:'Active',
+projH:'🗂️ Mere Projects',projHint:'Har client ka alag project, alag database aur apni branding — ek hi builder se generated.',
+projSeed:[['Ahmed Electronics','Retail Shop · Inventory + Sales','ok'],['City Care Clinic','Clinic · Service + HR','ok'],['Cool Point Services','Service Company · Jobs + Accounting','ok']],
+justBuilt:'Abhi aapne banaya',open:'Open',
+ctaH:'Apne business ke liye aisa software chahiye?',ctaP:'WhatsApp par apna business batayein, main aapka custom system bana dunga — inventory, sales, service jobs, accounting aur bohat kuch. Ek builder, software bilkul aapke kaam ke hisaab se.',
+wa:'💬 WhatsApp Karein',
+foot:'Ye ek demo hai — naam, numbers aur data sample hain. Aapka asal business software aapki apni maloomat se banega.<br><a href="website-service.html">← Website Service par wapas</a> · <a href="frontdesk-demo.html">AI Front Desk Demo</a>',
+alertMod:'Kam az kam ek module zaroor chunein.',thinking:'🤖 AI aapka blueprint design kar raha hai…',quota:'AI quota full hai — blueprint demo mode mein ban gaya.',demoMode:'Demo mode: blueprint aapki selection se foran ban gaya.'}
+};
+var projects=null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function t(){return T[lang]}
+function selMods(){return ORDER.filter(function(k){return selected[k]})}
+
+function applyText(){
+ document.querySelectorAll('[data-t]').forEach(function(el){var v=t()[el.getAttribute('data-t')];if(typeof v==='string')el.textContent=v});
+ $('planBox').innerHTML=t().plan;$('foot').innerHTML=t().foot;
+ $('bizName').placeholder=t().namePh;$('bizDesc').placeholder=t().descPh;
+ $('bpBtn').textContent=t().bpBtn;$('genBtn').textContent=t().genBtn;
+ $('modeNote').textContent=t().mode;$('newRec').placeholder=t().addPh;
+ var ti=$('bizType').selectedIndex;
+ $('bizType').innerHTML=t().types.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
+ $('bizType').selectedIndex=ti<0?0:ti;
+ $('exChips').innerHTML=t().examples.map(function(x,i){return '<button class="chip" onclick="useExample('+i+')">'+esc(x)+'</button>'}).join('');
+ document.documentElement.lang=lang==='en'?'en':'ur';
+ renderMods();renderProjects();
+ if(built){renderBlueprint(built.aiText,built.ai);if(!$('cardPreview').classList.contains('hidden'))renderApp()}
+}
+function renderMods(){
+ $('modGrid').innerHTML=ORDER.map(function(k){var m=MODS[k];
+  return '<div class="mod'+(selected[k]?' sel':'')+'" onclick="toggleMod(\''+k+'\')"><span class="tick">'+(selected[k]?'✓':'')+'</span><span class="ic">'+m.ic+'</span><b>'+esc(m[lang][0])+'</b><small>'+esc(m[lang][1])+'</small></div>'}).join('');
+}
+function toggleMod(k){selected[k]=!selected[k];renderMods()}
+function useExample(i){
+ var ex=[['Ahmed Electronics',0,'Build an inventory and sales system for my retail shop. Product management, stock tracking, sales invoices, suppliers and monthly reports.',['inventory','sales','purchase']],
+         ['Cool Point Services',2,'Service company software: customer records, AC/fridge service requests, job tracking and service invoices.',['service','accounting']],
+         ['City Care Clinic',3,'Clinic software with appointments, patient billing, staff attendance and payroll.',['service','hr','accounting']]][i];
+ $('bizName').value=ex[0];$('bizType').selectedIndex=ex[1];$('bizDesc').value=ex[2];
+ ORDER.forEach(function(k){selected[k]=ex[3].indexOf(k)>-1});renderMods();
+ $('cardDescribe').scrollIntoView({behavior:'smooth'});
+}
+function detectMods(desc){
+ var q=desc.toLowerCase(),found=[];
+ var kw={inventory:['inventory','stock','product','warehouse'],sales:['sales','invoice','billing','customer','pos','order'],
+  purchase:['supplier','purchase','wholesale','buying'],accounting:['account','expense','income','ledger','report','cash'],
+  hr:['staff','employee','attendance','payroll','salary','leave'],service:['service','job','repair','appointment','booking','patient']};
+ ORDER.forEach(function(k){if(kw[k].some(function(w){return q.indexOf(w)>-1}))found.push(k)});
+ return found;
+}
+function setStep(n){
+ [1,2,3].forEach(function(i){var el=$('step'+i);el.classList.toggle('on',i===n);el.classList.toggle('done',i<n);
+  el.querySelector('.n').textContent=i<n?'✓':i});
+}
+function makeBlueprint(){
+ var name=$('bizName').value.trim()||(lang==='en'?'My Business':'Mera Business');
+ var type=$('bizType').value,desc=$('bizDesc').value.trim();
+ var found=detectMods(desc);
+ if(found.length&&desc){ORDER.forEach(function(k){selected[k]=found.indexOf(k)>-1});renderMods()}
+ var mods=selMods();
+ if(!mods.length){alert(t().alertMod);return}
+ built={name:name,type:type,desc:desc,mods:mods,aiText:'',ai:false};
+ renderBlueprint('',false);setStep(2);
+ $('cardBlueprint').classList.remove('hidden');$('cardPreview').classList.add('hidden');$('genBox').classList.add('hidden');
+ $('cardBlueprint').scrollIntoView({behavior:'smooth'});
+ /* Live AI blueprint via Worker, graceful fallback */
+ var btn=$('bpBtn');btn.disabled=true;$('modeNote').textContent=t().thinking;
+ var prompt='Design a short software blueprint. Business: "'+name+'" ('+type+'). Requirement: '+(desc||'general business management')+
+  '. Modules: '+mods.map(function(k){return MODS[k].en[0]}).join(', ')+
+  '. Reply in '+(lang==='en'?'English':'Roman Urdu')+' only, max 120 words, plain text with short lines: App name, Modules, Database tables, Key screens, One benefit line. No markdown headings.';
+ var done=false;
+ var timer=setTimeout(function(){if(!done){done=true;finish('','demo')}},9000);
+ function finish(txt,why){
+  btn.disabled=false;
+  if(txt){built.aiText=txt;built.ai=true;renderBlueprint(txt,true);$('modeNote').textContent=t().mode}
+  else $('modeNote').textContent=why==='quota'?t().quota:t().demoMode;
+ }
+ fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({message:prompt,history:[],mode:'auto'})})
+ .then(function(r){return r.json()}).then(function(d){if(done)return;done=true;clearTimeout(timer);
+  if(d&&(d.reply||d.answer))finish(d.reply||d.answer);else finish('','quota')})
+ .catch(function(){if(done)return;done=true;clearTimeout(timer);finish('','demo')});
+}
+function renderBlueprint(aiText,isAI){
+ var b=built;if(!b)return;
+ $('bpAppName').textContent=b.name;
+ var pill=$('bpPill');pill.textContent=isAI?t().bpPillAI:t().bpPillDemo;pill.className='pill '+(isAI?'ai':'demo');
+ $('bpSummary').textContent=t().bpSum(b.name,b.type,b.mods.length);
+ var feats=b.mods.map(function(k){return '<li><b>'+MODS[k].ic+' '+esc(MODS[k][lang][0])+'</b> — '+MODS[k].feats[lang].map(esc).join(', ')+'</li>'}).join('');
+ var tables=['users'].concat([].concat.apply([],b.mods.map(function(k){return MODS[k].tables})));
+ var screens=[t().screens[0]].concat(b.mods.map(function(k){return MODS[k][lang][0]})).concat(t().screens.slice(1));
+ $('bpGrid').innerHTML=
+  '<div class="bpBox"><h3>'+t().bpMods+'</h3><ul>'+feats+'</ul></div>'+
+  '<div class="bpBox"><h3>'+t().bpDb+'</h3><p style="line-height:2.1">'+tables.map(function(x){return '<code>'+esc(x)+'</code>'}).join(' ')+'</p></div>'+
+  '<div class="bpBox"><h3>'+t().bpScreens+'</h3><ul>'+screens.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+  '<h3 style="margin-top:14px">'+t().bpStack+'</h3><ul>'+t().stack.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+ var at=$('aiText');
+ if(aiText){at.textContent='🤖 '+aiText;at.classList.remove('hidden')}else at.classList.add('hidden');
+}
+function backToDescribe(){setStep(1);$('cardDescribe').scrollIntoView({behavior:'smooth'})}
+function generateApp(){
+ if(!built)return;
+ var btn=$('genBtn');btn.disabled=true;
+ $('genBox').classList.remove('hidden');$('genLog').innerHTML='';$('progBar').style.width='0';
+ var steps=t().genSteps,i=0;
+ (function next(){
+  if(i>0){var prev=$('genLog').children[i-1];if(prev)prev.className='done'}
+  if(i>=steps.length){
+   btn.disabled=false;setStep(3);curMod='dashboard';
+   appData={};built.mods.forEach(function(k){appData[k]=MODS[k].rows.map(function(r){return r.slice()})});
+   $('cardPreview').classList.remove('hidden');renderApp();
+   addProject();
+   $('cardPreview').scrollIntoView({behavior:'smooth'});return;
+  }
+  var d=document.createElement('div');d.textContent=(i===steps.length-1?'✅ ':'⚙️ ')+steps[i];$('genLog').appendChild(d);
+  $('progBar').style.width=Math.round((i+1)/steps.length*100)+'%';i++;
+  setTimeout(next,650);
+ })();
+}
+function statusPill(s){
+ var map={ok:t().active,low:lang==='en'?'Low Stock':'Low Stock',wait:lang==='en'?'Pending':'Pending'};
+ return '<span class="st '+s+'">'+(map[s]||esc(s))+'</span>';
+}
+function renderApp(){
+ if(!built)return;
+ $('appName').textContent=built.name;$('appType').textContent=built.type;
+ $('appUrl').textContent='https://'+built.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.app/dashboard';
+ var navs=[['dashboard',t().dash]].concat(built.mods.map(function(k){return [k,MODS[k].ic+' '+MODS[k][lang][0]]}));
+ $('appNavs').innerHTML=navs.map(function(n){
+  return '<div class="appNav'+(curMod===n[0]?' on':'')+'" onclick="setMod(\''+n[0]+'\')">'+esc(n[1])+'</div>'}).join('');
+ var stats,cols,rows;
+ if(curMod==='dashboard'){
+  stats=t().dashStats;cols=t().dashCols;
+  rows=built.mods.map(function(k){return [MODS[k].ic+' '+MODS[k][lang][0],String(120+appData[k].length*37),t().addedOk,'ok']});
+ }else{
+  stats=MODS[curMod].stats[lang];cols=MODS[curMod].cols[lang];rows=appData[curMod];
+ }
+ $('appStats').innerHTML=stats.map(function(s){return '<div class="appStat"><b>'+esc(s[1])+'</b><small>'+esc(s[0])+'</small></div>'}).join('');
+ $('appHead').innerHTML=cols.map(function(c,i){return '<th'+(i===1?' class="hideS"':'')+'>'+esc(c)+'</th>'}).join('');
+ $('appBody').innerHTML=rows.map(function(r){
+  return '<tr>'+r.map(function(c,i){
+   if(i===r.length-1)return '<td>'+statusPill(c)+'</td>';
+   return '<td'+(i===1?' class="hideS"':'')+'>'+(i===0?'<b>'+esc(c)+'</b>':esc(c))+'</td>'}).join('')+'</tr>'}).join('');
+}
+function setMod(k){curMod=k;renderApp()}
+function addRecord(){
+ var v=$('newRec').value.trim();if(!v)return;$('newRec').value='';
+ if(curMod==='dashboard'){curMod=built.mods[0]}
+ var cols=MODS[curMod].cols[lang];
+ var row=cols.map(function(c,i){return i===0?v:i===cols.length-1?'ok':i===1?t().newRec:'—'});
+ appData[curMod].unshift(row);renderApp();
+}
+function renderProjects(){
+ if(!projects)projects=t().projSeed.map(function(p){return p.slice()});
+ $('projList').innerHTML=projects.map(function(p){
+  return '<div class="proj"><div><b>'+esc(p[0])+'</b><small>'+esc(p[1])+'</small></div><span class="pill ok">'+t().open+' ✓</span></div>'}).join('');
+ $('stApps').textContent=projects.length;$('stActive').textContent=projects.length;
+}
+function addProject(){
+ if(!projects)projects=t().projSeed.map(function(p){return p.slice()});
+ var label=built.name,exists=projects.some(function(p){return p[0]===label});
+ if(!exists)projects.unshift([label,built.type+' · '+built.mods.map(function(k){return MODS[k][lang][0]}).join(' + ')+' · '+t().justBuilt,'ok']);
+ renderProjects();
+}
+function setLang(k){
+ lang=k;$('langEn').classList.toggle('on',k==='en');$('langUr').classList.toggle('on',k==='ur');
+ applyText();
+}
+$('newRec').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRecord()}});
+applyText();
+</script>
+</body>
+</html>
