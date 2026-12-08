@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Voice Assistant — Demo</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#172033; --muted:#667085; --line:#e4e9f2;
+    --brand:#16a34a; --brand-dark:#15803d; --brand-soft:#e8f7ee;
+    --sidebar:#0f1b2d; --sidebar-2:#16263d; --sidebar-text:#c7d2e3;
+    --accent:#2563eb; --warn:#b45309; --warn-bg:#fef3c7; --danger:#dc2626;
+    --radius:16px; --shadow:0 8px 28px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .layout{display:flex;min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,var(--sidebar),var(--sidebar-2));color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+  .logo{display:flex;align-items:center;gap:11px;padding:2px 6px}
+  .logo-mark{width:40px;height:40px;border-radius:11px;background:var(--brand);display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;flex:0 0 40px}
+  .logo b{font-size:16px;display:block;line-height:1.2}
+  .logo span{font-size:12px;color:var(--sidebar-text)}
+  .demo-pill{display:inline-block;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--sidebar-text);font-size:14px;font-weight:600}
+  .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav a.active{background:var(--brand);color:#fff}
+  .nav .ico{width:20px;text-align:center;flex:0 0 20px}
+  .side-card{margin-top:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+  .side-card h4{font-size:14px;margin-bottom:5px}
+  .side-card p{font-size:12.5px;color:var(--sidebar-text);margin-bottom:11px}
+  .wa-btn{display:block;text-align:center;background:#22c55e;color:#fff;font-weight:700;font-size:13.5px;padding:10px;border-radius:10px}
+  .wa-btn:hover{background:#16a34a}
+  .placeholder-note{font-size:11px;color:#93a5bf;margin-top:7px;text-align:center}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;min-width:0;padding:22px 26px 40px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .topbar h1{font-size:24px;letter-spacing:-.02em}
+  .topbar .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lang-toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+  .lang-toggle button{border:0;background:transparent;padding:7px 15px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .lang-toggle button.on{background:var(--sidebar);color:#fff}
+  .icon-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;color:var(--ink);box-shadow:var(--shadow)}
+  .icon-btn:hover{border-color:#c9d4e6}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:var(--shadow)}
+  .stat .label{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center}
+  .stat .value{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:5px}
+  .stat .hint{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .stat .badge{background:var(--brand-soft);color:var(--brand-dark);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;text-transform:none;letter-spacing:0}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px}
+  .card h2{font-size:16.5px;letter-spacing:-.01em}
+  .card .card-sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  thead th{background:#f8fafc;text-align:left;padding:11px 13px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr.highlight{background:#fff7d6}
+  tbody tr.highlight td{border-bottom-color:#f2df9a}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .status{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark)}
+  .status.pending{background:var(--warn-bg);color:var(--warn)}
+  .empty-row td{text-align:center;color:var(--muted);padding:26px}
+
+  /* Voice panel */
+  .mic-row{display:flex;align-items:center;gap:14px;margin:16px 0 6px}
+  .mic-btn{width:66px;height:66px;flex:0 0 66px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:27px;display:grid;place-items:center;box-shadow:0 10px 24px rgba(22,163,74,.35);transition:transform .15s,background .15s}
+  .mic-btn:hover{background:var(--brand-dark)}
+  .mic-btn.listening{background:var(--danger);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 16px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+  .mic-status{font-size:14px;font-weight:700}
+  .mic-note{font-size:12.5px;color:var(--muted)}
+  .cmd-row{display:flex;gap:9px;margin-top:14px}
+  .cmd-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fbfcfe}
+  .cmd-row input:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+  .run-btn{border:0;background:var(--sidebar);color:#fff;font-weight:700;padding:12px 20px;border-radius:11px}
+  .run-btn:hover{background:var(--sidebar-2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+  .chip{border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .chip:hover{background:var(--brand-soft);border-color:#bfe6cc;color:var(--brand-dark)}
+  .response{margin-top:16px;background:var(--brand-soft);border:1px solid #cdeeda;border-radius:12px;padding:13px 15px;font-size:14.5px}
+  .response b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--brand-dark);margin-bottom:3px}
+
+  .log{margin-top:6px;display:flex;flex-direction:column;gap:0;max-height:300px;overflow-y:auto}
+  .log-item{padding:10px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .log-item:last-child{border-bottom:0}
+  .log-item .cmd{font-weight:700}
+  .log-item .res{color:var(--muted)}
+  .log-empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
+
+  .examples{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:9px}
+  .examples li{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;border-bottom:1px dashed var(--line);padding-bottom:9px}
+  .examples li:last-child{border-bottom:0;padding-bottom:0}
+  .examples code{background:#f1f5f9;border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+  .examples span{color:var(--muted);text-align:right}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:20px;text-align:center}
+
+  @media (max-width:1020px){
+    .grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .layout{flex-direction:column}
+    .sidebar{width:100%;flex:none;height:auto;position:static;padding:16px}
+    .nav{flex-direction:row;flex-wrap:wrap}
+    .nav a{padding:8px 11px;font-size:13px}
+    .side-card{margin-top:0}
+    .main{padding:18px 15px 32px}
+    .topbar h1{font-size:20px}
+    .stats{grid-template-columns:1fr 1fr;gap:11px}
+    .stat .value{font-size:21px}
+    .cmd-row{flex-direction:column}
+    .run-btn{width:100%}
+    .examples li{flex-direction:column;gap:3px}
+    .examples span{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">X</div>
+      <div>
+        <b data-i18n="brand">Excel Voice Assistant</b>
+        <span data-i18n="brandSub">Voice-powered spreadsheets</span>
+      </div>
+    </div>
+    <div><span class="demo-pill" data-i18n="demoPill">Demo · Sample data</span></div>
+    <nav class="nav">
+      <a href="#" class="active"><span class="ico">▦</span><span data-i18n="navSheet">Spreadsheet</span></a>
+      <a href="#voicePanel"><span class="ico">🎙</span><span data-i18n="navVoice">Voice Commands</span></a>
+      <a href="#logCard"><span class="ico">☰</span><span data-i18n="navLog">Command Log</span></a>
+      <a href="#examplesCard"><span class="ico">?</span><span data-i18n="navExamples">Examples</span></a>
+    </nav>
+    <div class="side-card">
+      <h4 data-i18n="ctaTitle">Want this for your business?</h4>
+      <p data-i18n="ctaText">Ask us about a voice assistant for your own Excel sheets, invoices and daily reports.</p>
+      <!-- Placeholder number — replace with the real WhatsApp number before publishing -->
+      <a class="wa-btn" href="https://wa.me/923000000000" target="_blank" rel="noopener" data-i18n="ctaBtn">Chat on WhatsApp</a>
+      <div class="placeholder-note" data-i18n="ctaNote">Placeholder number — replace before publishing</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 data-i18n="pageTitle">Sales Sheet — Voice Demo</h1>
+        <p class="sub" data-i18n="pageSub">Speak or type a command and watch the sheet update. All data below is sample/demo data.</p>
+      </div>
+      <div class="top-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="langEnBtn" class="on">English</button>
+          <button type="button" id="langUrBtn">Roman Urdu</button>
+        </div>
+        <button type="button" class="icon-btn" id="muteBtn">🔊 <span data-i18n="voiceOn">Voice replies: On</span></button>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <section class="stats">
+      <div class="stat">
+        <div class="label"><span data-i18n="statTotal">Total Sales</span><span class="badge" data-i18n="sampleBadge">Sample</span></div>
+        <div class="value" id="statTotalValue">—</div>
+        <div class="hint" data-i18n="statTotalHint">Sum of the Amount column</div>
+      </div>
+      <div class="stat">
+        <div class="label"><span data-i18n="statAvg">Average Order</span><span class="badge" data-i18n="sampleBadge">Sample</span></div>
+        <div class="value" id="statAvgValue">—</div>
+        <div class="hint" data-i18n="statAvgHint">Average amount per row</div>
+      </div>
+      <div class="stat">
+        <div class="label"><span data-i18n="statRows">Total Rows</span><span class="badge" data-i18n="sampleBadge">Sample</span></div>
+        <div class="value" id="statRowsValue">—</div>
+        <div class="hint" data-i18n="statRowsHint">Orders in this demo sheet</div>
+      </div>
+      <div class="stat">
+        <div class="label"><span data-i18n="statQty">Total Quantity</span><span class="badge" data-i18n="sampleBadge">Sample</span></div>
+        <div class="value" id="statQtyValue">—</div>
+        <div class="hint" data-i18n="statQtyHint">Sum of the Qty column</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Spreadsheet -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="sheetTitle">Sample Sales Spreadsheet</h2>
+            <p class="card-sub" data-i18n="sheetSub">DEMO data only — not real sales. Commands below change this table live.</p>
+          </div>
+          <span class="demo-pill" data-i18n="demoPill2">Sample / Demo</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colNum">#</th>
+                <th data-i18n="colDate">Date</th>
+                <th data-i18n="colProduct">Product</th>
+                <th data-i18n="colCustomer">Customer</th>
+                <th class="num" data-i18n="colQty">Qty</th>
+                <th class="num" data-i18n="colAmount">Amount</th>
+                <th data-i18n="colStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody id="sheetBody"></tbody>
+          </table>
+        </div>
+        <p class="card-sub" style="margin-top:12px" data-i18n="sheetFoot">Tip: try “add row Shoes 120”, then “total sales”, then “sort by amount”.</p>
+      </section>
+
+      <div class="stack">
+        <!-- Voice panel -->
+        <section class="card" id="voicePanel">
+          <h2 data-i18n="voiceTitle">Voice Command</h2>
+          <p class="card-sub" data-i18n="voiceSub">Tap the mic and speak, or type a command below. Works in Chrome/Edge; typing works everywhere.</p>
+          <div class="mic-row">
+            <button type="button" class="mic-btn" id="micBtn" aria-label="Start voice command">🎙</button>
+            <div>
+              <div class="mic-status" id="micStatus" data-i18n="micReady">Ready — tap the mic to speak</div>
+              <div class="mic-note" id="micNote" data-i18n="micNote">Your browser may ask for microphone permission.</div>
+            </div>
+          </div>
+          <div class="cmd-row">
+            <input type="text" id="cmdInput" data-i18n-ph="cmdPlaceholder" placeholder="Type a command… e.g. total sales" autocomplete="off">
+            <button type="button" class="run-btn" id="runBtn" data-i18n="runBtn">Run</button>
+          </div>
+          <div class="chips" id="chipRow"></div>
+          <div class="response">
+            <b data-i18n="responseLabel">Assistant response</b>
+            <span id="responseText" data-i18n="responseHello">Hello! Ask me for the total, the average, or say “add row”.</span>
+          </div>
+        </section>
+
+        <!-- Command log -->
+        <section class="card" id="logCard">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="logTitle">Command Log</h2>
+              <p class="card-sub" data-i18n="logSub">Every command you run appears here.</p>
+            </div>
+            <button type="button" class="icon-btn" id="clearLogBtn" data-i18n="clearLog">Clear</button>
+          </div>
+          <div class="log" id="logList">
+            <div class="log-empty" id="logEmpty" data-i18n="logEmpty">No commands yet — try a quick command above.</div>
+          </div>
+        </section>
+
+        <!-- Examples -->
+        <section class="card" id="examplesCard">
+          <h2 data-i18n="examplesTitle">Example Commands</h2>
+          <p class="card-sub" data-i18n="examplesSub">Say or type any of these:</p>
+          <ul class="examples">
+            <li><code>total sales</code><span data-i18n="exTotal">Sum of all amounts</span></li>
+            <li><code>average</code><span data-i18n="exAvg">Average order amount</span></li>
+            <li><code>add row Shoes 120</code><span data-i18n="exAdd">Add a product with amount</span></li>
+            <li><code>sort by amount</code><span data-i18n="exSort">Highest amount first</span></li>
+            <li><code>find Ahmed</code><span data-i18n="exFind">Highlight matching rows</span></li>
+            <li><code>sum column qty</code><span data-i18n="exSumQty">Total of the Qty column</span></li>
+            <li><code>highest sale</code><span data-i18n="exHigh">Largest single order</span></li>
+            <li><code>delete last row</code><span data-i18n="exDelete">Remove the last row</span></li>
+            <li><code>clear highlight</code><span data-i18n="exClear">Remove highlighting</span></li>
+            <li><code>help</code><span data-i18n="exHelp">List what I can do</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <p class="foot" data-i18n="footNote">Demo page — all figures are sample data for demonstration only, not real sales or prices.</p>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ================= i18n ================= */
+var I18N = {
+  en: {
+    brand:"Excel Voice Assistant", brandSub:"Voice-powered spreadsheets",
+    demoPill:"Demo · Sample data", demoPill2:"Sample / Demo",
+    navSheet:"Spreadsheet", navVoice:"Voice Commands", navLog:"Command Log", navExamples:"Examples",
+    ctaTitle:"Want this for your business?",
+    ctaText:"Ask us about a voice assistant for your own Excel sheets, invoices and daily reports.",
+    ctaBtn:"Chat on WhatsApp", ctaNote:"Placeholder number — replace before publishing",
+    pageTitle:"Sales Sheet — Voice Demo",
+    pageSub:"Speak or type a command and watch the sheet update. All data below is sample/demo data.",
+    voiceOn:"Voice replies: On", voiceOff:"Voice replies: Off",
+    statTotal:"Total Sales", statTotalHint:"Sum of the Amount column",
+    statAvg:"Average Order", statAvgHint:"Average amount per row",
+    statRows:"Total Rows", statRowsHint:"Orders in this demo sheet",
+    statQty:"Total Quantity", statQtyHint:"Sum of the Qty column",
+    sampleBadge:"Sample",
+    sheetTitle:"Sample Sales Spreadsheet",
+    sheetSub:"DEMO data only — not real sales. Commands below change this table live.",
+    colNum:"#", colDate:"Date", colProduct:"Product", colCustomer:"Customer",
+    colQty:"Qty", colAmount:"Amount", colStatus:"Status",
+    sheetFoot:"Tip: try “add row Shoes 120”, then “total sales”, then “sort by amount”.",
+    voiceTitle:"Voice Command",
+    voiceSub:"Tap the mic and speak, or type a command below. Works in Chrome/Edge; typing works everywhere.",
+    micReady:"Ready — tap the mic to speak",
+    micListening:"Listening… speak now",
+    micNote:"Your browser may ask for microphone permission.",
+    micUnsupported:"Voice input is not supported in this browser — please type your command below.",
+    micError:"Microphone error. Please check permission, or type your command below.",
+    cmdPlaceholder:"Type a command… e.g. total sales",
+    runBtn:"Run", responseLabel:"Assistant response",
+    responseHello:"Hello! Ask me for the total, the average, or say “add row”.",
+    logTitle:"Command Log", logSub:"Every command you run appears here.",
+    clearLog:"Clear", logEmpty:"No commands yet — try a quick command above.",
+    examplesTitle:"Example Commands", examplesSub:"Say or type any of these:",
+    exTotal:"Sum of all amounts", exAvg:"Average order amount",
+    exAdd:"Add a product with amount", exSort:"Highest amount first",
+    exFind:"Highlight matching rows", exSumQty:"Total of the Qty column",
+    exHigh:"Largest single order", exDelete:"Remove the last row",
+    exClear:"Remove highlighting", exHelp:"List what I can do",
+    footNote:"Demo page — all figures are sample data for demonstration only, not real sales or prices.",
+    statusPaid:"Paid", statusPending:"Pending",
+    emptySheet:"No rows — say “add row” to add one.",
+    newCustomer:"Walk-in Customer", newProduct:"New Product",
+    rTotal:function(v,n){return "Total sales are "+v+" across "+n+" rows (sample data).";},
+    rAvg:function(v){return "The average order amount is "+v+".";},
+    rAvgEmpty:"There are no rows yet, so there is no average.",
+    rSumQty:function(v){return "Total quantity is "+v+" items.";},
+    rSumAmount:function(v){return "The Amount column sums to "+v+".";},
+    rCount:function(n){return "There are "+n+" rows in the sheet.";},
+    rAdded:function(p,v){return "Added a row: "+p+" — "+v+".";},
+    rDeleted:function(p){return "Deleted the last row ("+p+").";},
+    rDeleteEmpty:"There is no row to delete.",
+    rSorted:function(col,dir){return "Sorted by "+col+" ("+dir+").";},
+    dirDesc:"highest first", dirAsc:"lowest first",
+    rFound:function(n,q){return "Found and highlighted "+n+" row(s) matching “"+q+"”.";},
+    rNotFound:function(q){return "No rows match “"+q+"”.";},
+    rCleared:"Highlighting cleared.",
+    rHighest:function(p,c,v){return "Highest sale: "+p+" for "+c+" — "+v+".";},
+    rLowest:function(p,c,v){return "Lowest sale: "+p+" for "+c+" — "+v+".";},
+    rHelp:"I can do: total sales, average, add row <product> <amount>, sort by amount, find <name>, sum column qty, highest sale, delete last row, clear highlight.",
+    rUnknown:"Sorry, I did not understand that. Try “total sales”, “average”, “add row Shoes 120” or “help”."
+  },
+  ur: {
+    brand:"Excel Voice Assistant", brandSub:"Aawaz se chalne wali spreadsheets",
+    demoPill:"Demo · Sample data", demoPill2:"Sample / Demo",
+    navSheet:"Spreadsheet", navVoice:"Voice Commands", navLog:"Command Log", navExamples:"Misalein",
+    ctaTitle:"Apne business ke liye chahiye?",
+    ctaText:"Apni Excel sheets, invoices aur rozana reports ke liye voice assistant ke baare mein hum se poochhein.",
+    ctaBtn:"WhatsApp par baat karein", ctaNote:"Placeholder number hai — publish karne se pehle badlein",
+    pageTitle:"Sales Sheet — Voice Demo",
+    pageSub:"Command bolein ya likhein aur sheet ko live badalte dekhein. Neeche tamam data sample/demo hai.",
+    voiceOn:"Aawaz jawab: On", voiceOff:"Aawaz jawab: Off",
+    statTotal:"Kul Sales", statTotalHint:"Amount column ka total",
+    statAvg:"Average Order", statAvgHint:"Har row ki average amount",
+    statRows:"Kul Rows", statRowsHint:"Is demo sheet mein orders",
+    statQty:"Kul Quantity", statQtyHint:"Qty column ka total",
+    sampleBadge:"Sample",
+    sheetTitle:"Sample Sales Spreadsheet",
+    sheetSub:"Sirf DEMO data hai — asal sales nahi. Neeche wale commands is table ko live badalte hain.",
+    colNum:"#", colDate:"Tareekh", colProduct:"Product", colCustomer:"Customer",
+    colQty:"Qty", colAmount:"Amount", colStatus:"Status",
+    sheetFoot:"Tip: pehle “add row Shoes 120”, phir “total sales”, phir “sort by amount” try karein.",
+    voiceTitle:"Voice Command",
+    voiceSub:"Mic dabaa kar bolein, ya neeche command likhein. Chrome/Edge mein voice chalta hai; likhna har jagah chalta hai.",
+    micReady:"Tayyar hai — mic dabaa kar bolein",
+    micListening:"Sun raha hoon… ab bolein",
+    micNote:"Browser microphone ki ijazat maang sakta hai.",
+    micUnsupported:"Is browser mein voice input support nahi hai — meherbani karke neeche command likhein.",
+    micError:"Microphone mein masla hai. Ijazat check karein, ya neeche command likhein.",
+    cmdPlaceholder:"Command likhein… masalan total sales",
+    runBtn:"Chalayein", responseLabel:"Assistant ka jawab",
+    responseHello:"Assalam-o-Alaikum! Total, average poochhein, ya “add row” kahein.",
+    logTitle:"Command Log", logSub:"Jo command aap chalayenge, woh yahan nazar aayegi.",
+    clearLog:"Saaf karein", logEmpty:"Abhi koi command nahi — upar se ek quick command try karein.",
+    examplesTitle:"Misali Commands", examplesSub:"In mein se koi bhi bolein ya likhein:",
+    exTotal:"Tamam amounts ka total", exAvg:"Average order amount",
+    exAdd:"Product amount ke saath add karein", exSort:"Sab se bari amount pehle",
+    exFind:"Milti-julti rows highlight karein", exSumQty:"Qty column ka total",
+    exHigh:"Sab se bara single order", exDelete:"Aakhri row hata dein",
+    exClear:"Highlight khatam karein", exHelp:"Main kya kar sakta hoon, list dekhein",
+    footNote:"Demo page hai — tamam figures sirf demonstration ke liye sample data hain, asal sales ya prices nahi.",
+    statusPaid:"Paid", statusPending:"Pending",
+    emptySheet:"Koi row nahi — “add row” keh kar ek add karein.",
+    newCustomer:"Walk-in Customer", newProduct:"Naya Product",
+    rTotal:function(v,n){return "Kul sales "+v+" hain, "+n+" rows mein (sample data).";},
+    rAvg:function(v){return "Average order amount "+v+" hai.";},
+    rAvgEmpty:"Abhi koi row nahi, is liye average nahi ban sakta.",
+    rSumQty:function(v){return "Kul quantity "+v+" items hai.";},
+    rSumAmount:function(v){return "Amount column ka total "+v+" hai.";},
+    rCount:function(n){return "Sheet mein "+n+" rows hain.";},
+    rAdded:function(p,v){return "Row add ho gayi: "+p+" — "+v+".";},
+    rDeleted:function(p){return "Aakhri row delete ho gayi ("+p+").";},
+    rDeleteEmpty:"Delete karne ke liye koi row nahi hai.",
+    rSorted:function(col,dir){return col+" ke hisaab se sort kar diya ("+dir+").";},
+    dirDesc:"sab se bara pehle", dirAsc:"sab se chhota pehle",
+    rFound:function(n,q){return "“"+q+"” se milti "+n+" row(s) mil gayein aur highlight kar di hain.";},
+    rNotFound:function(q){return "“"+q+"” se koi row nahi mili.";},
+    rCleared:"Highlight saaf kar di hai.",
+    rHighest:function(p,c,v){return "Sab se bari sale: "+p+", "+c+" ke liye — "+v+".";},
+    rLowest:function(p,c,v){return "Sab se chhoti sale: "+p+", "+c+" ke liye — "+v+".";},
+    rHelp:"Main ye kar sakta hoon: total sales, average, add row <product> <amount>, sort by amount, find <name>, sum column qty, highest sale, delete last row, clear highlight.",
+    rUnknown:"Maazrat, samajh nahi aaya. “total sales”, “average”, “add row Shoes 120” ya “help” try karein."
+  }
+};
+
+var CHIPS = ["total sales","average","add row Shoes 120","sort by amount","find Ahmed","sum column qty","highest sale","delete last row","help"];
+
+/* ================= State (SAMPLE / DEMO data) ================= */
+var rows = [
+  {date:"2026-12-01", product:"Running Shoes", customer:"Ahmed Khan",  qty:2, amount:240, status:"paid"},
+  {date:"2026-12-02", product:"Summer Dress",  customer:"Fatima Noor", qty:1, amount:85,  status:"paid"},
+  {date:"2026-12-03", product:"Leather Wallet",customer:"Bilal Ahmed", qty:3, amount:135, status:"pending"},
+  {date:"2026-12-04", product:"Winter Jacket", customer:"Ayesha Malik",qty:1, amount:160, status:"paid"},
+  {date:"2026-12-05", product:"Handbag",       customer:"Fatima Noor", qty:2, amount:190, status:"paid"},
+  {date:"2026-12-06", product:"Sunglasses",    customer:"Usman Tariq", qty:4, amount:120, status:"pending"},
+  {date:"2026-12-07", product:"Formal Shirt",  customer:"Ahmed Khan",  qty:2, amount:110, status:"paid"}
+];
+var lang = "en";
+var voiceReplies = true;
+var highlighted = {}; /* row index -> true */
+
+function t(key){ return I18N[lang][key]; }
+function money(v){ return "$" + Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ================= Rendering ================= */
+function renderTable(){
+  var body = $("sheetBody");
+  if(!rows.length){
+    body.innerHTML = '<tr class="empty-row"><td colspan="7">' + esc(t("emptySheet")) + "</td></tr>";
+  } else {
+    body.innerHTML = rows.map(function(r,i){
+      var st = r.status === "paid" ? t("statusPaid") : t("statusPending");
+      var cls = r.status === "paid" ? "status" : "status pending";
+      return "<tr" + (highlighted[i] ? ' class="highlight"' : "") + ">" +
+        "<td>" + (i+1) + "</td><td>" + esc(r.date) + "</td><td>" + esc(r.product) + "</td>" +
+        "<td>" + esc(r.customer) + "</td>" +
+        '<td class="num">' + r.qty + '</td><td class="num">' + money(r.amount) + "</td>" +
+        '<td><span class="' + cls + '">' + esc(st) + "</span></td></tr>";
+    }).join("");
+  }
+  renderStats();
+}
+function totals(){
+  var amount = 0, qty = 0;
+  rows.forEach(function(r){ amount += r.amount; qty += r.qty; });
+  return {amount:amount, qty:qty, count:rows.length, avg: rows.length ? amount/rows.length : 0};
+}
+function renderStats(){
+  var s = totals();
+  $("statTotalValue").textContent = money(s.amount);
+  $("statAvgValue").textContent = money(s.avg);
+  $("statRowsValue").textContent = String(s.count);
+  $("statQtyValue").textContent = String(s.qty);
+}
+function renderChips(){
+  $("chipRow").innerHTML = CHIPS.map(function(c){
+    return '<button type="button" class="chip" data-cmd="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(btn){
+    btn.addEventListener("click", function(){ runCommand(btn.getAttribute("data-cmd")); });
+  });
+}
+function applyLang(){
+  document.documentElement.lang = lang === "ur" ? "ur" : "en";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+    var key = el.getAttribute("data-i18n");
+    if(typeof t(key) === "string") el.textContent = t(key);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+  });
+  $("langEnBtn").classList.toggle("on", lang === "en");
+  $("langUrBtn").classList.toggle("on", lang === "ur");
+  updateMuteBtn();
+  if(!$("micBtn").classList.contains("listening")) $("micStatus").textContent = t("micReady");
+  renderTable();
+}
+function updateMuteBtn(){
+  $("muteBtn").innerHTML = (voiceReplies ? "🔊 " : "🔇 ") + "<span>" + esc(voiceReplies ? t("voiceOn") : t("voiceOff")) + "</span>";
+}
+
+/* ================= Response + log + speech ================= */
+function respond(text){
+  $("responseText").textContent = text;
+  if(voiceReplies && "speechSynthesis" in window){
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === "ur" ? "ur-PK" : "en-US";
+      window.speechSynthesis.speak(u);
+    }catch(e){ /* speech is optional */ }
+  }
+}
+function logCommand(cmd, result){
+  var empty = $("logEmpty");
+  if(empty) empty.remove();
+  var item = document.createElement("div");
+  item.className = "log-item";
+  item.innerHTML = '<div class="cmd">🎙 ' + esc(cmd) + '</div><div class="res">' + esc(result) + "</div>";
+  var list = $("logList");
+  list.insertBefore(item, list.firstChild);
+}
+
+/* ================= Command parser ================= */
+function runCommand(raw){
+  var cmd = String(raw || "").trim();
+  if(!cmd) return;
+  var lower = cmd.toLowerCase().replace(/[?.!]+$/,"").trim();
+  var s = totals();
+  var result = null;
+
+  var findMatch = lower.match(/^(?:find|search|highlight|dhundo|dhoondo)\s+(.+)$/);
+  var addMatch = lower.match(/^(?:add row|add|nayi row add karo|row add karo)\b\s*(.*)$/);
+
+  if(/^(help|madad|commands)$/.test(lower)){
+    result = t("rHelp");
+  }
+  else if(/clear highlight|highlight (clear|saaf|khatam)/.test(lower)){
+    highlighted = {}; renderTable(); result = t("rCleared");
+  }
+  else if(findMatch){
+    var q = findMatch[1].trim();
+    highlighted = {};
+    var n = 0;
+    rows.forEach(function(r,i){
+      if((r.product + " " + r.customer + " " + r.status).toLowerCase().indexOf(q) !== -1){
+        highlighted[i] = true; n++;
+      }
+    });
+    renderTable();
+    result = n ? t("rFound")(n, q) : t("rNotFound")(q);
+  }
+  else if(/delete last row|remove last row|aakhri row (delete|hata)/.test(lower)){
+    if(!rows.length){ result = t("rDeleteEmpty"); }
+    else {
+      var removed = rows.pop();
+      highlighted = {}; renderTable();
+      result = t("rDeleted")(removed.product);
+    }
+  }
+  else if(addMatch && /^(add row|add|nayi row|row add)/.test(lower)){
+    var rest = (addMatch[1] || "").trim();
+    var numMatch = rest.match(/(\d+(?:\.\d+)?)\s*$/);
+    var amount = numMatch ? parseFloat(numMatch[1]) : 100;
+    var product = rest.replace(/(\d+(?:\.\d+)?)\s*$/,"").trim();
+    product = product ? product.replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : t("newProduct");
+    var today = new Date().toISOString().slice(0,10);
+    rows.push({date:today, product:product, customer:t("newCustomer"), qty:1, amount:amount, status:"pending"});
+    highlighted = {}; highlighted[rows.length-1] = true;
+    renderTable();
+    result = t("rAdded")(product, money(amount));
+  }
+  else if(/sort/.test(lower)){
+    var asc = /ascending|lowest|chhota pehle|smallest first/.test(lower);
+    var byQty = /qty|quantity/.test(lower);
+    var byProduct = /product|name/.test(lower);
+    rows.sort(function(a,b){
+      var d = byProduct ? a.product.localeCompare(b.product)
+            : byQty ? a.qty - b.qty
+            : a.amount - b.amount;
+      return asc ? d : -d;
+    });
+    highlighted = {}; renderTable();
+    var colName = byProduct ? t("colProduct") : byQty ? t("colQty") : t("colAmount");
+    result = t("rSorted")(colName, asc ? t("dirAsc") : t("dirDesc"));
+  }
+  else if(/highest|max(imum)?|sab se bari/.test(lower)){
+    if(!rows.length) result = t("rAvgEmpty");
+    else {
+      var hi = rows.reduce(function(a,b){ return b.amount > a.amount ? b : a; });
+      result = t("rHighest")(hi.product, hi.customer, money(hi.amount));
+    }
+  }
+  else if(/lowest|min(imum)?|sab se chhoti/.test(lower)){
+    if(!rows.length) result = t("rAvgEmpty");
+    else {
+      var lo = rows.reduce(function(a,b){ return b.amount < a.amount ? b : a; });
+      result = t("rLowest")(lo.product, lo.customer, money(lo.amount));
+    }
+  }
+  else if(/average|avg|ausat/.test(lower)){
+    result = rows.length ? t("rAvg")(money(s.avg)) : t("rAvgEmpty");
+  }
+  else if(/sum column|column (ka )?total/.test(lower)){
+    result = /qty|quantity/.test(lower) ? t("rSumQty")(s.qty) : t("rSumAmount")(money(s.amount));
+  }
+  else if(/how many|count|kitni rows|rows kitni/.test(lower)){
+    result = t("rCount")(s.count);
+  }
+  else if(/total|sum|kul|jama/.test(lower)){
+    result = t("rTotal")(money(s.amount), s.count);
+  }
+  else {
+    result = t("rUnknown");
+  }
+
+  respond(result);
+  logCommand(cmd, result);
+}
+
+/* ================= Voice input (Web Speech API) ================= */
+var recognition = null;
+function setupRecognition(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    $("micNote").textContent = t("micUnsupported");
+    return null;
+  }
+  var rec = new SR();
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = function(ev){
+    var transcript = ev.results[0][0].transcript;
+    $("cmdInput").value = transcript;
+    runCommand(transcript);
+  };
+  rec.onerror = function(){
+    stopListening();
+    $("micStatus").textContent = t("micError");
+  };
+  rec.onend = function(){ stopListening(); };
+  return rec;
+}
+function stopListening(){
+  $("micBtn").classList.remove("listening");
+  if($("micStatus").textContent === t("micListening")) $("micStatus").textContent = t("micReady");
+}
+$("micBtn").addEventListener("click", function(){
+  if(!recognition) recognition = setupRecognition();
+  if(!recognition){
+    $("micStatus").textContent = t("micUnsupported");
+    $("cmdInput").focus();
+    return;
+  }
+  if($("micBtn").classList.contains("listening")){
+    recognition.stop(); stopListening(); return;
+  }
+  recognition.lang = lang === "ur" ? "ur-PK" : "en-US";
+  try{
+    recognition.start();
+    $("micBtn").classList.add("listening");
+    $("micStatus").textContent = t("micListening");
+  }catch(e){
+    $("micStatus").textContent = t("micError");
+  }
+});
+
+/* ================= Wire up ================= */
+$("runBtn").addEventListener("click", function(){
+  runCommand($("cmdInput").value);
+  $("cmdInput").value = "";
+});
+$("cmdInput").addEventListener("keydown", function(ev){
+  if(ev.key === "Enter"){ runCommand($("cmdInput").value); $("cmdInput").value = ""; }
+});
+$("clearLogBtn").addEventListener("click", function(){
+  $("logList").innerHTML = '<div class="log-empty" id="logEmpty" data-i18n="logEmpty">' + esc(t("logEmpty")) + "</div>";
+});
+$("muteBtn").addEventListener("click", function(){
+  voiceReplies = !voiceReplies;
+  if(!voiceReplies && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  updateMuteBtn();
+});
+$("langEnBtn").addEventListener("click", function(){ lang = "en"; applyLang(); });
+$("langUrBtn").addEventListener("click", function(){ lang = "ur"; applyLang(); });
+
+renderChips();
+applyLang();
+</script>
+</body>
+</html>
