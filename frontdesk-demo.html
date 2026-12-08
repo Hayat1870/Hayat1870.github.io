@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .top h1{font-size:24px}
 .top p{color:var(--muted);font-size:13.5px;margin-top:3px}
-.switch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(15,42,67,.06)}
+.topright{display:flex;gap:10px;flex-wrap:wrap}.switch.lang button.on{background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff}.switch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(15,42,67,.06)}
 .switch button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
 .switch button.on{background:linear-gradient(90deg,var(--teal),var(--indigo));color:#fff}
 .badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
@@ -96,225 +96,185 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 10px 6px
 <div class="layout">
   <aside class="side">
     <div class="logo"><span class="dot">🤖</span> AI Front Desk</div>
-    <div class="sub">Receptionist + Dashboard</div>
+    <div class="sub" id="sideSub"></div>
     <nav class="nav">
-      <a href="#" class="on">📊 Dashboard</a>
-      <a href="#appointments">📅 Appointments</a>
-      <a href="#leads">🧲 New Leads</a>
-      <a href="#chatbox">💬 AI Receptionist</a>
-      <a href="website-service.html">🌐 Website Service</a>
+      <a href="#" class="on" id="navDash"></a>
+      <a href="#appointments" id="navAppt"></a>
+      <a href="#leads" id="navLeads"></a>
+      <a href="#chatbox" id="navChat"></a>
+      <a href="website-service.html" id="navWeb"></a>
     </nav>
-    <div class="plan"><b>Build once, sell many times.</b><br>Har clinic / salon ke liye usi ki services, timings aur booking ke saath apna AI receptionist — 24/7 jawab, koi customer miss nahi.</div>
+    <div class="plan" id="planBox"></div>
   </aside>
-
   <main class="main">
     <div class="top">
-      <div>
-        <h1 id="bizName">City Care Clinic<span class="badge">DEMO</span></h1>
-        <p id="bizSub">AI receptionist live hai — right side par customer ban kar chat karke dekhein.</p>
-      </div>
-      <div class="switch" role="tablist">
-        <button id="swClinic" class="on" onclick="setBiz('clinic')">🏥 Clinic</button>
-        <button id="swSalon" onclick="setBiz('salon')">💇 Salon</button>
+      <div><h1 id="bizName"></h1><p id="bizSub"></p></div>
+      <div class="topright">
+        <div class="switch lang" role="tablist" aria-label="Language">
+          <button id="langEn" class="on" onclick="setLang('en')">English</button>
+          <button id="langUr" onclick="setLang('ur')">Roman Urdu</button>
+        </div>
+        <div class="switch" role="tablist">
+          <button id="swClinic" class="on" onclick="setBiz('clinic')"></button>
+          <button id="swSalon" onclick="setBiz('salon')"></button>
+        </div>
       </div>
     </div>
-
     <div class="stats">
-      <div class="stat"><div class="ic" style="background:#ccfbf1">📅</div><b id="stAppt">12</b><span>Aaj ki Appointments</span><small>▲ AI ne khud book keen</small></div>
-      <div class="stat"><div class="ic" style="background:#dbeafe">🧲</div><b id="stLeads">8</b><span>Naye Leads (aaj)</span><small>▲ Chat se auto-save</small></div>
-      <div class="stat"><div class="ic" style="background:#ede9fe">💬</div><b id="stChats">47</b><span>Chats Handled</span><small>24/7 — raat ko bhi</small></div>
-      <div class="stat"><div class="ic" style="background:#fef3c7">⭐</div><b>4.9</b><span>Customer Rating</span><small>Sample data</small></div>
+      <div class="stat"><div class="ic" style="background:#ccfbf1">📅</div><b id="stAppt"></b><span id="stApptL"></span><small id="stApptS"></small></div>
+      <div class="stat"><div class="ic" style="background:#dbeafe">🧲</div><b id="stLeads"></b><span id="stLeadsL"></span><small id="stLeadsS"></small></div>
+      <div class="stat"><div class="ic" style="background:#ede9fe">💬</div><b id="stChats"></b><span id="stChatsL"></span><small id="stChatsS"></small></div>
+      <div class="stat"><div class="ic" style="background:#fef3c7">⭐</div><b>4.9</b><span id="stRateL"></span><small id="stRateS"></small></div>
     </div>
-
     <div class="grid">
       <div>
-        <section class="card" id="appointments">
-          <h2>📅 Aaj ki Appointments</h2>
-          <p class="hint">Chat se booking karte hi yahan foran nazar aati hai — owner ko sab kuch ek nazar mein.</p>
-          <table>
-            <thead><tr><th>Time</th><th>Customer</th><th class="hideS">Service</th><th>Status</th></tr></thead>
-            <tbody id="apptBody"></tbody>
-          </table>
+        <section class="card" id="appointments"><h2 id="apptH"></h2><p class="hint" id="apptHint"></p>
+          <table><thead><tr><th id="thTime"></th><th id="thCust"></th><th class="hideS" id="thSvc"></th><th id="thStatus"></th></tr></thead><tbody id="apptBody"></tbody></table>
         </section>
-
-        <section class="card">
-          <h2>📈 Haftay ki Bookings</h2>
-          <p class="hint">AI receptionist ke baad bookings ka graph (sample data).</p>
-          <div class="bars" id="bars"></div>
-        </section>
-
-        <section class="card" id="leads">
-          <h2>🧲 Naye Leads</h2>
-          <p class="hint">Jo customer chat mein number chhode, wo yahan save ho jata hai — follow-up asaan.</p>
-          <div id="leadList"></div>
-        </section>
+        <section class="card"><h2 id="barsH"></h2><p class="hint" id="barsHint"></p><div class="bars" id="bars"></div></section>
+        <section class="card" id="leads"><h2 id="leadsH"></h2><p class="hint" id="leadsHint"></p><div id="leadList"></div></section>
       </div>
-
       <section class="chat" id="chatbox">
-        <div class="chat-head">
-          <div class="avatar" id="chatAvatar">🏥</div>
-          <div>
-            <b id="chatTitle">City Care Clinic — AI Receptionist</b>
-            <span><i class="online"></i>Online hai · foran jawab deta hai</span>
-          </div>
+        <div class="chat-head"><div class="avatar" id="chatAvatar"></div>
+          <div><b id="chatTitle"></b><span><i class="online"></i><span id="onlineTxt"></span></span></div>
         </div>
-        <div id="msgs"></div>
-        <div class="chips" id="chips"></div>
-        <div class="inputrow">
-          <input id="inp" type="text" placeholder="Apna sawal likhein… (Urdu / English)" autocomplete="off">
-          <button id="send">Bhejein ➤</button>
-        </div>
-        <button class="bookbtn" onclick="openBook()">📅 Appointment Book Karein</button>
-        <div class="mode" id="modeNote">AI mode: live AI se jawab aata hai; net/quota masla ho to demo khud jawab deta hai.</div>
+        <div id="msgs"></div><div class="chips" id="chips"></div>
+        <div class="inputrow"><input id="inp" type="text" autocomplete="off"><button id="send"></button></div>
+        <button class="bookbtn" id="bookBtn" onclick="openBook()"></button>
+        <div class="mode" id="modeNote"></div>
       </section>
     </div>
-
-    <div class="cta" style="margin-top:6px">
-      <div>
-        <h2>Apne clinic / salon ke liye bhi aisa AI Front Desk chahiye?</h2>
-        <p>Aapki services, timings aur prices ke saath set kar dunga. Customer raat 2 baje bhi sawal pooche to jawab aur booking ho jayegi — aapko sirf dashboard dekhna hai.</p>
-      </div>
-      <a class="wa" href="https://wa.me/923000000000" target="_blank" rel="noopener">💬 WhatsApp Karein</a>
-    </div>
-    <footer>Ye ek demo hai — naam, numbers aur data sample hain. Aapke business ki asal maloomat lagengi.<br><a href="website-service.html">← Website Service par wapas</a></footer>
+    <div class="cta" style="margin-top:6px"><div><h2 id="ctaH"></h2><p id="ctaP"></p></div>
+      <a class="wa" id="waBtn" href="https://wa.me/923000000000" target="_blank" rel="noopener"></a></div>
+    <footer id="foot"></footer>
   </main>
 </div>
-
-<div class="overlay" id="overlay">
-  <div class="sheet">
-    <h3>📅 Appointment Book Karein</h3>
-    <p id="bookSub">Details bharein — booking dashboard mein foran nazar ayegi.</p>
-    <label>Aapka Naam</label>
-    <input id="bkName" type="text" placeholder="Masalan: Ahmed Raza">
-    <label>Mobile / WhatsApp Number</label>
-    <input id="bkPhone" type="tel" placeholder="03XX-XXXXXXX">
-    <label>Service</label>
-    <select id="bkService"></select>
-    <label>Pasandeeda Time</label>
-    <select id="bkTime"></select>
-    <button class="go" onclick="submitBook()">Booking Confirm Karein ✓</button>
-    <button class="cancel" onclick="closeBook()">Cancel</button>
-  </div>
-</div>
-
+<div class="overlay" id="overlay"><div class="sheet">
+  <h3 id="bookH"></h3><p id="bookSub"></p>
+  <label id="lblName"></label><input id="bkName" type="text">
+  <label id="lblPhone"></label><input id="bkPhone" type="tel" placeholder="03XX-XXXXXXX">
+  <label id="lblSvc"></label><select id="bkService"></select>
+  <label id="lblTime"></label><select id="bkTime"></select>
+  <button class="go" id="bookGo" onclick="submitBook()"></button>
+  <button class="cancel" id="bookCancel" onclick="closeBook()"></button>
+</div></div>
 <script>
 var API='https://quicktools-ai.rajoka1870.workers.dev';
-var BIZ={
- clinic:{
-  name:'City Care Clinic', avatar:'🏥',
-  sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',
-  greeting:'Assalam-o-Alaikum! 👋 City Care Clinic mein khush amdeed. Main aapki AI receptionist hoon. Services, timings, fees ya appointment — jo poochna hai, poochein!',
-  chips:['Timings kya hain?','Fees kitni hai?','Appointment book karni hai','Doctor kab bethte hain?'],
-  services:[['General Checkup','Rs 1,000'],['Dental Checkup & Cleaning','Rs 2,500'],['Blood Tests (lab)','Rs 500 se shuru'],['Ultrasound','Rs 3,000'],['Vaccination','Rs 800']],
-  timings:'Subah 9 baje se raat 10 baje tak, Peer se Hafta. Itwaar ko sirf subah 10 se dopahar 2 baje tak.',
-  doctor:'Dr. Sahab subah 10–2 aur shaam 5–10 bethte hain.',
-  address:'Main Boulevard, Faisalabad (demo address). Parking mojood hai.',
-  appts:[['10:00 AM','Ahmed Raza','General Checkup','ok'],['11:30 AM','Fatima Noor','Dental Cleaning','ok'],['12:15 PM','Usman Ali','Blood Tests','wait'],['05:00 PM','Ayesha Khan','Ultrasound','ok'],['06:30 PM','Bilal Hussain','General Checkup','new']],
-  leads:[['Hassan Javed','Dental fees poochi — 0321-XXXXXXX'],['Maryam Aslam','Ultrasound timing — 0333-XXXXXXX'],['Ali Hamza','Raat ko chat ki — 0300-XXXXXXX']],
-  stats:[12,8,47], bars:[35,48,42,60,55,78,66]
- },
- salon:{
-  name:'Glow Beauty Salon', avatar:'💇',
-  sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',
-  greeting:'Assalam-o-Alaikum! ✨ Glow Beauty Salon mein khush amdeed. Main aapki AI receptionist hoon. Services, prices ya booking — jo poochna hai, poochein!',
-  chips:['Bridal package kitne ka hai?','Timings kya hain?','Booking karni hai','Facial ki price?'],
-  services:[['Haircut & Styling','Rs 1,500'],['Facial (Hydra)','Rs 4,000'],['Hair Colour','Rs 6,000 se shuru'],['Bridal Makeup','Rs 25,000'],['Party Makeup','Rs 5,000'],['Mehndi','Rs 2,000 se shuru']],
-  timings:'Subah 11 baje se raat 9 baje tak, rozana. Jumma ko dopahar 3 baje se khulta hai.',
-  doctor:'Senior beautician rozana 12 baje ke baad available hoti hain. Bridal booking kam az kam 3 din pehle karein.',
-  address:'Chenab Market, Faisalabad (demo address).',
-  appts:[['12:00 PM','Zainab Tariq','Hydra Facial','ok'],['02:00 PM','Hira Shahid','Hair Colour','ok'],['04:30 PM','Noor Fatima','Party Makeup','wait'],['06:00 PM','Amna Khalid','Haircut','new']],
-  leads:[['Iqra Batool','Bridal package poocha — 0322-XXXXXXX'],['Sana Tariq','Facial price — 0345-XXXXXXX'],['Mahnoor','Mehndi booking — 0311-XXXXXXX']],
-  stats:[9,11,58], bars:[40,52,47,66,72,90,80]
- }
+var lang='en', cur='clinic', hist=[], chatCount=0;
+var T={
+en:{sideSub:'Receptionist + Dashboard',navDash:'📊 Dashboard',navAppt:'📅 Appointments',navLeads:'🧲 New Leads',navChat:'💬 AI Receptionist',navWeb:'🌐 Website Service',
+plan:'<b>Build once, sell many times.</b><br>Every clinic / salon gets its own AI receptionist with its services, timings and booking — answers 24/7, no customer missed.',
+clinic:'🏥 Clinic',salon:'💇 Salon',stApptL:"Today's Appointments",stApptS:'▲ Booked by the AI itself',stLeadsL:'New Leads (today)',stLeadsS:'▲ Auto-saved from chat',stChatsL:'Chats Handled',stChatsS:'24/7 — even at night',stRateL:'Customer Rating',stRateS:'Sample data',
+apptH:"📅 Today's Appointments",apptHint:'As soon as someone books in chat, it appears here — the owner sees everything at a glance.',thTime:'Time',thCust:'Customer',thSvc:'Service',thStatus:'Status',
+barsH:"📈 This Week's Bookings",barsHint:'Bookings graph after the AI receptionist (sample data).',leadsH:'🧲 New Leads',leadsHint:'Any customer who leaves a number in chat is saved here — easy follow-up.',
+online:'Online · replies instantly',placeholder:'Type your question…',send:'Send ➤',bookBtn:'📅 Book an Appointment',mode:'AI mode: replies come from live AI; if there is a network/quota issue, the demo answers itself.',
+ctaH:'Want an AI Front Desk like this for your clinic / salon?',ctaP:'I will set it up with your services, timings and prices. Even if a customer asks at 2am, they get an answer and a booking — you just check the dashboard.',wa:'💬 Chat on WhatsApp',
+foot:'This is a demo — names, numbers and data are samples. Your real business details will be added.<br><a href="website-service.html">← Back to Website Service</a>',
+bookH:'📅 Book an Appointment',bookSub:'Fill in the details — the booking appears on the dashboard instantly.',lblName:'Your Name',namePh:'e.g. Ahmed Raza',lblPhone:'Mobile / WhatsApp Number',lblSvc:'Service',lblTime:'Preferred Time',bookGo:'Confirm Booking ✓',cancel:'Cancel',
+confirmed:'Confirmed',waiting:'Waiting',newAI:'New · AI',lead:'Lead',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],typing:'… typing',
+quota:'AI quota is full — replying in demo mode.',demoMode:'Demo mode: network/AI issue, answering from the business information.',alertMsg:'Please enter your name and a valid mobile number.'},
+ur:{sideSub:'Receptionist + Dashboard',navDash:'📊 Dashboard',navAppt:'📅 Appointments',navLeads:'🧲 Naye Leads',navChat:'💬 AI Receptionist',navWeb:'🌐 Website Service',
+plan:'<b>Build once, sell many times.</b><br>Har clinic / salon ke liye usi ki services, timings aur booking ke saath apna AI receptionist — 24/7 jawab, koi customer miss nahi.',
+clinic:'🏥 Clinic',salon:'💇 Salon',stApptL:'Aaj ki Appointments',stApptS:'▲ AI ne khud book keen',stLeadsL:'Naye Leads (aaj)',stLeadsS:'▲ Chat se auto-save',stChatsL:'Chats Handled',stChatsS:'24/7 — raat ko bhi',stRateL:'Customer Rating',stRateS:'Sample data',
+apptH:'📅 Aaj ki Appointments',apptHint:'Chat se booking karte hi yahan foran nazar aati hai — owner ko sab kuch ek nazar mein.',thTime:'Time',thCust:'Customer',thSvc:'Service',thStatus:'Status',
+barsH:'📈 Haftay ki Bookings',barsHint:'AI receptionist ke baad bookings ka graph (sample data).',leadsH:'🧲 Naye Leads',leadsHint:'Jo customer chat mein number chhode, wo yahan save ho jata hai — follow-up asaan.',
+online:'Online hai · foran jawab deta hai',placeholder:'Apna sawal likhein…',send:'Bhejein ➤',bookBtn:'📅 Appointment Book Karein',mode:'AI mode: live AI se jawab aata hai; net/quota masla ho to demo khud jawab deta hai.',
+ctaH:'Apne clinic / salon ke liye bhi aisa AI Front Desk chahiye?',ctaP:'Aapki services, timings aur prices ke saath set kar dunga. Customer raat 2 baje bhi sawal pooche to jawab aur booking ho jayegi — aapko sirf dashboard dekhna hai.',wa:'💬 WhatsApp Karein',
+foot:'Ye ek demo hai — naam, numbers aur data sample hain. Aapke business ki asal maloomat lagengi.<br><a href="website-service.html">← Website Service par wapas</a>',
+bookH:'📅 Appointment Book Karein',bookSub:'Details bharein — booking dashboard mein foran nazar ayegi.',lblName:'Aapka Naam',namePh:'Masalan: Ahmed Raza',lblPhone:'Mobile / WhatsApp Number',lblSvc:'Service',lblTime:'Pasandeeda Time',bookGo:'Booking Confirm Karein ✓',cancel:'Cancel',
+confirmed:'Confirmed',waiting:'Waiting',newAI:'New · AI',lead:'Lead',days:['Peer','Mangal','Budh','Jumerat','Jumma','Hafta','Itwaar'],typing:'… likh rahi hai',
+quota:'AI quota full hai — demo mode mein jawab aa raha hai.',demoMode:'Demo mode: net/AI masla hai, jawab business ki maloomat se aa raha hai.',alertMsg:'Naam aur sahi mobile number likhein.'}
 };
-var cur='clinic', hist=[], chatCount=0, aiOk=true;
+var BIZ={
+clinic:{name:'City Care Clinic',avatar:'🏥',stats:[12,8,47],bars:[35,48,42,60,55,78,66],
+ services:[['General Checkup','Rs 1,000'],['Dental Checkup & Cleaning','Rs 2,500'],['Blood Tests (lab)','Rs 500+'],['Ultrasound','Rs 3,000'],['Vaccination','Rs 800']],
+ appts:[['10:00 AM','Ahmed Raza','General Checkup','ok'],['11:30 AM','Fatima Noor','Dental Cleaning','ok'],['12:15 PM','Usman Ali','Blood Tests','wait'],['05:00 PM','Ayesha Khan','Ultrasound','ok'],['06:30 PM','Bilal Hussain','General Checkup','new']],
+ en:{sub:'The AI receptionist is live — try chatting on the right as a customer.',greeting:'Hello! 👋 Welcome to City Care Clinic. I am your AI receptionist. Ask me about services, timings, fees or booking an appointment!',
+  chips:['What are your timings?','How much are the fees?','I want to book an appointment','When is the doctor available?'],
+  timings:'9am to 10pm, Monday to Saturday. Sunday 10am to 2pm only.',doctor:'The doctor is available 10am–2pm and 5pm–10pm.',address:'Main Boulevard, Faisalabad (demo address). Parking available.',
+  leads:[['Hassan Javed','Asked dental fees — 0321-XXXXXXX'],['Maryam Aslam','Ultrasound timing — 0333-XXXXXXX'],['Ali Hamza','Chatted at night — 0300-XXXXXXX']]},
+ ur:{sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',greeting:'Assalam-o-Alaikum! 👋 City Care Clinic mein khush amdeed. Main aapki AI receptionist hoon. Services, timings, fees ya appointment — jo poochna hai, poochein!',
+  chips:['Timings kya hain?','Fees kitni hai?','Appointment book karni hai','Doctor kab bethte hain?'],
+  timings:'Subah 9 baje se raat 10 baje tak, Peer se Hafta. Itwaar ko sirf subah 10 se dopahar 2 baje tak.',doctor:'Dr. Sahab subah 10–2 aur shaam 5–10 bethte hain.',address:'Main Boulevard, Faisalabad (demo address). Parking mojood hai.',
+  leads:[['Hassan Javed','Dental fees poochi — 0321-XXXXXXX'],['Maryam Aslam','Ultrasound timing — 0333-XXXXXXX'],['Ali Hamza','Raat ko chat ki — 0300-XXXXXXX']]}},
+salon:{name:'Glow Beauty Salon',avatar:'💇',stats:[9,11,58],bars:[40,52,47,66,72,90,80],
+ services:[['Haircut & Styling','Rs 1,500'],['Facial (Hydra)','Rs 4,000'],['Hair Colour','Rs 6,000+'],['Bridal Makeup','Rs 25,000'],['Party Makeup','Rs 5,000'],['Mehndi','Rs 2,000+']],
+ appts:[['12:00 PM','Zainab Tariq','Hydra Facial','ok'],['02:00 PM','Hira Shahid','Hair Colour','ok'],['04:30 PM','Noor Fatima','Party Makeup','wait'],['06:00 PM','Amna Khalid','Haircut','new']],
+ en:{sub:'The AI receptionist is live — try chatting on the right as a customer.',greeting:'Hello! ✨ Welcome to Glow Beauty Salon. I am your AI receptionist. Ask me about services, prices or booking!',
+  chips:['How much is the bridal package?','What are your timings?','I want to book','Facial price?'],
+  timings:'11am to 9pm daily. Fridays open from 3pm.',doctor:'Our senior beautician is available after 12pm daily. Please book bridal at least 3 days ahead.',address:'Chenab Market, Faisalabad (demo address).',
+  leads:[['Iqra Batool','Asked bridal package — 0322-XXXXXXX'],['Sana Tariq','Facial price — 0345-XXXXXXX'],['Mahnoor','Mehndi booking — 0311-XXXXXXX']]},
+ ur:{sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',greeting:'Assalam-o-Alaikum! ✨ Glow Beauty Salon mein khush amdeed. Main aapki AI receptionist hoon. Services, prices ya booking — jo poochna hai, poochein!',
+  chips:['Bridal package kitne ka hai?','Timings kya hain?','Booking karni hai','Facial ki price?'],
+  timings:'Subah 11 baje se raat 9 baje tak, rozana. Jumma ko dopahar 3 baje se khulta hai.',doctor:'Senior beautician rozana 12 baje ke baad available hoti hain. Bridal booking kam az kam 3 din pehle karein.',address:'Chenab Market, Faisalabad (demo address).',
+  leads:[['Iqra Batool','Bridal package poocha — 0322-XXXXXXX'],['Sana Tariq','Facial price — 0345-XXXXXXX'],['Mahnoor','Mehndi booking — 0311-XXXXXXX']]}}
+};
 function $(id){return document.getElementById(id)}
-function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function L(){return BIZ[cur][lang]}
 function kb(){
- var b=BIZ[cur];
- return 'Tum "'+b.name+'" ki AI receptionist ho. Sirf isi business ki maloomat se jawab do, Roman Urdu ya English mein (jis zuban mein customer likhe). Mukhtasar aur dostana jawab do. Maloomat: Services aur fees: '+b.services.map(function(s){return s[0]+' '+s[1]}).join('; ')+'. Timings: '+b.timings+' '+b.doctor+' Address: '+b.address+' Booking ke liye customer ka naam, mobile number, service aur pasandeeda time poochho; jab sab mil jaye to confirm karo ke booking note kar li gayi hai aur team WhatsApp par confirm karegi. Jo maloomat yahan nahi, us par kaho ke team se confirm karke batayenge — khud se kuch na banao.';
+ var b=BIZ[cur],l=L();
+ var langRule=lang==='en'?'Reply in English only.':'Reply in Roman Urdu only.';
+ return 'You are the AI receptionist for "'+b.name+'". '+langRule+' Answer only from this business information, briefly and friendly. Services and fees: '+b.services.map(function(s){return s[0]+' '+s[1]}).join('; ')+'. Timings: '+l.timings+' '+l.doctor+' Address: '+l.address+' For booking, ask for name, mobile number, service and preferred time; when you have all, confirm the booking is noted and the team will confirm on WhatsApp. If information is not here, say the team will confirm — never invent.';
 }
-function addMsg(text,me){
- var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=text;
- $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d;
+function addMsg(text,me){var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=text;$('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d}
+function applyText(){
+ var t=T[lang];
+ ['sideSub','navDash','navAppt','navLeads','navChat','navWeb','stApptL','stApptS','stLeadsL','stLeadsS','stChatsL','stChatsS','stRateL','stRateS','apptH','apptHint','thTime','thCust','thSvc','thStatus','barsH','barsHint','leadsH','leadsHint','ctaH','ctaP','bookH','bookSub','lblName','lblPhone','lblSvc','lblTime'].forEach(function(id){$(id).textContent=t[id]});
+ $('planBox').innerHTML=t.plan;$('foot').innerHTML=t.foot;
+ $('swClinic').textContent=t.clinic;$('swSalon').textContent=t.salon;
+ $('onlineTxt').textContent=t.online;$('inp').placeholder=t.placeholder;$('send').textContent=t.send;
+ $('bookBtn').textContent=t.bookBtn;$('modeNote').textContent=t.mode;$('waBtn').textContent=t.wa;
+ $('bkName').placeholder=t.namePh;$('bookGo').textContent=t.bookGo;$('bookCancel').textContent=t.cancel;
+ document.documentElement.lang=lang==='en'?'en':'ur';
 }
 function render(){
- var b=BIZ[cur];
- $('bizName').innerHTML=esc(b.name)+'<span class="badge">DEMO</span>';
- $('bizSub').textContent=b.sub;
- $('chatAvatar').textContent=b.avatar;
- $('chatTitle').textContent=b.name+' — AI Receptionist';
+ var b=BIZ[cur],l=L(),t=T[lang];applyText();
+ $('bizName').innerHTML=esc(b.name)+'<span class="badge">DEMO</span>';$('bizSub').textContent=l.sub;
+ $('chatAvatar').textContent=b.avatar;$('chatTitle').textContent=b.name+' — AI Receptionist';
  $('stAppt').textContent=b.stats[0];$('stLeads').textContent=b.stats[1];$('stChats').textContent=b.stats[2]+chatCount;
- $('apptBody').innerHTML=b.appts.map(function(a){
-  var pill=a[3]==='ok'?'<span class="pill ok">Confirmed</span>':a[3]==='wait'?'<span class="pill wait">Waiting</span>':'<span class="pill new">New · AI</span>';
-  return '<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td><td class="hideS">'+esc(a[2])+'</td><td>'+pill+'</td></tr>';
- }).join('');
- var days=['Peer','Mangal','Budh','Jumerat','Jumma','Hafta','Itwaar'];
- $('bars').innerHTML=b.bars.map(function(v,i){return '<div class="bar"><i style="height:'+v+'px"></i><span>'+days[i]+'</span></div>'}).join('');
- $('leadList').innerHTML=b.leads.map(function(l){return '<div class="lead"><div><b>'+esc(l[0])+'</b><small>'+esc(l[1])+'</small></div><span class="pill new">Lead</span></div>'}).join('');
- $('chips').innerHTML=b.chips.map(function(c){return '<button class="chip" onclick="askChip(this)">'+esc(c)+'</button>'}).join('');
+ $('apptBody').innerHTML=b.appts.map(function(a){var pill=a[3]==='ok'?'<span class="pill ok">'+t.confirmed+'</span>':a[3]==='wait'?'<span class="pill wait">'+t.waiting+'</span>':'<span class="pill new">'+t.newAI+'</span>';
+  return '<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td><td class="hideS">'+esc(a[2])+'</td><td>'+pill+'</td></tr>'}).join('');
+ $('bars').innerHTML=b.bars.map(function(v,i){return '<div class="bar"><i style="height:'+v+'px"></i><span>'+t.days[i]+'</span></div>'}).join('');
+ $('leadList').innerHTML=l.leads.map(function(x){return '<div class="lead"><div><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div><span class="pill new">'+t.lead+'</span></div>'}).join('');
+ $('chips').innerHTML=l.chips.map(function(c){return '<button class="chip" onclick="askChip(this)">'+esc(c)+'</button>'}).join('');
  $('bkService').innerHTML=b.services.map(function(s){return '<option>'+esc(s[0])+' — '+esc(s[1])+'</option>'}).join('');
- var times=['10:00 AM','11:00 AM','12:00 PM','02:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'];
- $('bkTime').innerHTML=times.map(function(t){return '<option>'+t+'</option>'}).join('');
+ $('bkTime').innerHTML=['10:00 AM','11:00 AM','12:00 PM','02:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'].map(function(x){return '<option>'+x+'</option>'}).join('');
 }
-function setBiz(k){
- cur=k;hist=[];chatCount=0;
- $('swClinic').classList.toggle('on',k==='clinic');
- $('swSalon').classList.toggle('on',k==='salon');
- $('msgs').innerHTML='';render();addMsg(BIZ[cur].greeting,false);
-}
+function resetChat(){hist=[];chatCount=0;$('msgs').innerHTML='';render();addMsg(L().greeting,false)}
+function setBiz(k){cur=k;$('swClinic').classList.toggle('on',k==='clinic');$('swSalon').classList.toggle('on',k==='salon');resetChat()}
+function setLang(k){lang=k;$('langEn').classList.toggle('on',k==='en');$('langUr').classList.toggle('on',k==='ur');try{localStorage.setItem('frontdesk-lang',k)}catch(e){}resetChat()}
 function askChip(el){$('inp').value=el.textContent;sendMsg()}
-/* Offline fallback: keyword answers from the same knowledge base, so the demo never looks broken. */
-function localAnswer(t){
- var b=BIZ[cur],q=t.toLowerCase();
+function localAnswer(text){
+ var b=BIZ[cur],l=L(),q=text.toLowerCase(),en=lang==='en';
  function has(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>-1)return true;return false}
- if(has('salam','hello','hi ','assalam'))return b.greeting;
- if(has('time','timing','khul','band','open','close','kab'))return 'Hamari timings: '+b.timings+'\n'+b.doctor;
- if(has('address','kahan','location','rasta'))return 'Hum yahan hain: '+b.address;
- if(has('book','appointment','reserve'))return 'Zaroor! Neeche "📅 Appointment Book Karein" wala button dabayein, naam, number, service aur time bharein — booking foran confirm ho jayegi. Ya yahin apna naam aur mobile number likh dein, main note kar leti hoon.';
- if(has('price','fees','fee','kitne','kitna','rate','charge','package','cost')){
-   for(var i=0;i<b.services.length;i++){
-     var words=b.services[i][0].toLowerCase().split(/[^a-z]+/);
-     for(var j=0;j<words.length;j++)if(words[j].length>3&&q.indexOf(words[j])>-1)
-       return b.services[i][0]+' ki fees '+b.services[i][1]+' hai. Booking karun aapke liye?';
-   }
-   return 'Hamari services aur fees:\n'+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n')+'\nBooking ke liye neeche wala button dabayein.';
- }
- if(has('service','kya kya','offer','treatment'))
-   return 'Hum ye services dete hain:\n'+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n');
- if(has('doctor','beautician','senior','staff'))return b.doctor;
- if(has('shukriya','thank'))return 'Bohat shukriya! Koi aur sawal ho to main hazir hoon. 😊';
- if(/0\d{10}|03\d{2}[- ]?\d{7}/.test(t)){
-   b.leads.unshift(['Chat Lead',t.slice(0,60)]);b.stats[1]++;render();
-   return 'Shukriya! Aapka number note kar liya hai — hamari team jald WhatsApp par rabta karegi. ✅';
- }
- return 'Samajh gayi! Is bare mein team se confirm karke batati hoon. Tab tak services, timings ya fees pooch lein, ya "Appointment Book Karein" se booking kar lein.';
+ if(has('salam','hello','assalam')||q==='hi')return l.greeting;
+ if(/0\d{10}|03\d{2}[- ]?\d{7}/.test(text)){l.leads.unshift([en?'Chat Lead':'Chat Lead',text.slice(0,60)]);b.stats[1]++;render();
+  return en?'Thank you! Your number is noted — our team will contact you on WhatsApp soon. ✅':'Shukriya! Aapka number note kar liya hai — hamari team jald WhatsApp par rabta karegi. ✅'}
+ if(has('book','appointment','reserve','booking'))return en?'Sure! Tap the "📅 Book an Appointment" button below, fill in your name, number, service and time — it confirms instantly. Or leave your name and mobile number here.':'Zaroor! Neeche "📅 Appointment Book Karein" wala button dabayein, naam, number, service aur time bharein — booking foran confirm ho jayegi. Ya yahin apna naam aur mobile number likh dein.';
+ if(has('address','kahan','location','where'))return (en?'We are at: ':'Hum yahan hain: ')+l.address;
+ if(has('time','timing','khul','band','open','close','kab','when'))return (en?'Our timings: ':'Hamari timings: ')+l.timings+'\n'+l.doctor;
+ if(has('price','fees','fee','kitne','kitna','rate','charge','package','cost','much')){
+  for(var i=0;i<b.services.length;i++){var words=b.services[i][0].toLowerCase().split(/[^a-z]+/);
+   for(var j=0;j<words.length;j++)if(words[j].length>3&&q.indexOf(words[j])>-1)
+    return en?b.services[i][0]+' is '+b.services[i][1]+'. Shall I book it for you?':b.services[i][0]+' ki fees '+b.services[i][1]+' hai. Booking karun aapke liye?'}
+  return (en?'Our services and fees:\n':'Hamari services aur fees:\n')+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n')+(en?'\nTap the booking button below to book.':'\nBooking ke liye neeche wala button dabayein.')}
+ if(has('service','kya kya','offer','treatment'))return (en?'We offer:\n':'Hum ye services dete hain:\n')+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n');
+ if(has('doctor','beautician','senior','staff'))return l.doctor;
+ if(has('shukriya','thank'))return en?'You are welcome! Ask me anything else. 😊':'Bohat shukriya! Koi aur sawal ho to main hazir hoon. 😊';
+ return en?'Got it! I will confirm that with the team. Meanwhile, ask about services, timings or fees, or book with the button below.':'Samajh gayi! Is bare mein team se confirm karke batati hoon. Tab tak services, timings ya fees pooch lein, ya booking button se booking kar lein.';
 }
 function sendMsg(){
- var t=$('inp').value.trim();if(!t)return;$('inp').value='';
- addMsg(t,true);chatCount++;$('stChats').textContent=BIZ[cur].stats[2]+chatCount;
- hist.push({role:'user',text:t});
- var wait=addMsg('… likh rahi hai',false);
- var seed=[{role:'user',text:kb()},{role:'model',text:'Samajh gayi, main isi maloomat se jawab dungi.'}];
- var payload={message:t,history:seed.concat(hist.slice(-8)),mode:'auto'};
- var done=false;
- var timer=setTimeout(function(){if(!done){done=true;finish(localAnswer(t))}},9000);
- function finish(reply){
-   wait.textContent=reply;hist.push({role:'model',text:reply});
-   $('msgs').scrollTop=$('msgs').scrollHeight;
- }
- fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
- .then(function(r){return r.json()})
- .then(function(d){
-   if(done)return;done=true;clearTimeout(timer);
-   if(d&&(d.reply||d.answer)){aiOk=true;finish(d.reply||d.answer)}
-   else{aiOk=false;$('modeNote').textContent='AI quota full hai — demo mode mein jawab aa raha hai.';finish(localAnswer(t))}
- })
- .catch(function(){
-   if(done)return;done=true;clearTimeout(timer);aiOk=false;
-   $('modeNote').textContent='Demo mode: net/AI masla hai, jawab business ki maloomat se aa raha hai.';
-   finish(localAnswer(t));
- });
+ var text=$('inp').value.trim();if(!text)return;$('inp').value='';
+ addMsg(text,true);chatCount++;$('stChats').textContent=BIZ[cur].stats[2]+chatCount;hist.push({role:'user',text:text});
+ var wait=addMsg(T[lang].typing,false),done=false;
+ var seed=[{role:'user',text:kb()},{role:'model',text:lang==='en'?'Understood, I will answer in English from this information.':'Samajh gayi, main Roman Urdu mein isi maloomat se jawab dungi.'}];
+ var timer=setTimeout(function(){if(!done){done=true;finish(localAnswer(text))}},9000);
+ function finish(reply){wait.textContent=reply;hist.push({role:'model',text:reply});$('msgs').scrollTop=$('msgs').scrollHeight}
+ fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:seed.concat(hist.slice(-8)),mode:'auto'})})
+ .then(function(r){return r.json()}).then(function(d){if(done)return;done=true;clearTimeout(timer);
+  if(d&&(d.reply||d.answer))finish(d.reply||d.answer);else{$('modeNote').textContent=T[lang].quota;finish(localAnswer(text))}})
+ .catch(function(){if(done)return;done=true;clearTimeout(timer);$('modeNote').textContent=T[lang].demoMode;finish(localAnswer(text))});
 }
 $('send').onclick=sendMsg;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendMsg()}});
@@ -323,15 +283,15 @@ function closeBook(){$('overlay').classList.remove('open')}
 $('overlay').addEventListener('click',function(e){if(e.target===this)closeBook()});
 function submitBook(){
  var name=$('bkName').value.trim(),phone=$('bkPhone').value.trim();
- if(!name||phone.replace(/\D/g,'').length<10){alert('Naam aur sahi mobile number likhein.');return}
+ if(!name||phone.replace(/\D/g,'').length<10){alert(T[lang].alertMsg);return}
  var svc=$('bkService').value.split(' — ')[0],time=$('bkTime').value,b=BIZ[cur];
- b.appts.push([time,name,svc,'new']);b.stats[0]++;
- b.leads.unshift([name,svc+' booking — '+phone]);b.stats[1]++;
+ b.appts.push([time,name,svc,'new']);b.stats[0]++;L().leads.unshift([name,svc+(lang==='en'?' booking — ':' booking — ')+phone]);b.stats[1]++;
  render();closeBook();
- addMsg('✅ Booking confirm ho gayi, '+name+'! '+svc+' — '+time+' par. Dashboard mein appointment nazar aa rahi hai, aur team WhatsApp ('+phone+') par reminder bhejegi. Shukriya!',false);
+ addMsg(lang==='en'?'✅ Booking confirmed, '+name+'! '+svc+' at '+time+'. It is now on the dashboard, and the team will send a WhatsApp reminder to '+phone+'. Thank you!':'✅ Booking confirm ho gayi, '+name+'! '+svc+' — '+time+' par. Dashboard mein appointment nazar aa rahi hai, aur team WhatsApp ('+phone+') par reminder bhejegi. Shukriya!',false);
  $('chatbox').scrollIntoView({behavior:'smooth',block:'center'});
 }
-render();addMsg(BIZ[cur].greeting,false);
+$('langEn').classList.toggle('on',lang==='en');$('langUr').classList.toggle('on',lang==='ur');
+resetChat();
 </script>
 </body>
 </html>
