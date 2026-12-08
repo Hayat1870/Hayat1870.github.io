@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Front Desk Demo — AI Receptionist for Clinics & Salons</title>
+<meta name="description" content="Demo: an AI receptionist that answers customers, shares services and timings, and takes bookings 24/7 — with a live dashboard for appointments and leads.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#14213d;--muted:#64748b;--bg:#f4f7fb;--card:#fff;--teal:#0d9488;--teal2:#14b8a6;--indigo:#4f46e5;--line:#e2e8f0;--amber:#f59e0b;--rose:#f43f5e;--green:#16a34a}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}
+/* Sidebar */
+.side{width:230px;background:linear-gradient(180deg,#0f2a43,#123a5c);color:#dbeafe;padding:22px 16px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;margin-bottom:6px}
+.logo .dot{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--teal2),var(--indigo));display:flex;align-items:center;justify-content:center;font-size:19px}
+.side .sub{font-size:12px;color:#93c5fd;margin:0 0 24px 48px}
+.nav a{display:flex;gap:11px;align-items:center;padding:11px 13px;border-radius:11px;font-size:14.5px;margin-bottom:4px;color:#bfdbfe}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.on{background:linear-gradient(90deg,var(--teal),#0f766e);color:#fff;font-weight:600}
+.side .plan{margin-top:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.55;color:#bfdbfe}
+.side .plan b{color:#fff}
+/* Main */
+.main{flex:1;padding:22px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:24px}
+.top p{color:var(--muted);font-size:13.5px;margin-top:3px}
+.switch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(15,42,67,.06)}
+.switch button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.switch button.on{background:linear-gradient(90deg,var(--teal),var(--indigo));color:#fff}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+.grid{display:grid;grid-template-columns:1fr 400px;gap:18px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,42,67,.05)}
+.stat .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:10px}
+.stat b{font-size:25px;display:block}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat small{display:block;margin-top:5px;font-size:11.5px;color:var(--green);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(15,42,67,.05);margin-bottom:18px}
+.card h2{font-size:16.5px;margin-bottom:4px}
+.card .hint{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pill.ok{background:#dcfce7;color:#166534}.pill.wait{background:#fef3c7;color:#92400e}.pill.new{background:#dbeafe;color:#1d4ed8}
+.bars{display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:8px}
+.bar{flex:1;text-align:center}
+.bar i{display:block;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--teal2),var(--teal));margin:0 auto;width:70%}
+.bar span{font-size:11px;color:var(--muted);display:block;margin-top:6px}
+.lead{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px}
+.lead:last-child{border-bottom:0}
+.lead small{color:var(--muted);display:block;margin-top:2px}
+/* Chat */
+.chat{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(15,42,67,.10);position:sticky;top:22px}
+.chat-head{background:linear-gradient(90deg,#0f2a43,#155e75);color:#fff;padding:15px 17px;display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--indigo));display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.chat-head b{font-size:15.5px;display:block}
+.chat-head span{font-size:12px;color:#a5f3fc}
+.online{width:9px;height:9px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:5px}
+#msgs{height:380px;overflow-y:auto;padding:16px;background:#f8fafc;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:85%;padding:10px 13px;border-radius:15px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:linear-gradient(90deg,var(--teal),#0f766e);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:11px 13px;border-top:1px solid var(--line);background:#fff}
+.chip{border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{background:#ccfbf1}
+.inputrow{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line);background:#fff}
+.inputrow input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;outline:none;min-width:0}
+.inputrow input:focus{border-color:var(--teal2)}
+#send{border:0;background:linear-gradient(90deg,var(--teal),var(--indigo));color:#fff;font-weight:700;padding:0 20px;border-radius:12px;cursor:pointer;font-size:14.5px}
+.bookbtn{display:block;width:calc(100% - 24px);margin:0 12px 12px;border:0;background:#fff7ed;border:1.5px dashed var(--amber);color:#92400e;font-weight:700;padding:11px;border-radius:12px;cursor:pointer;font-size:14px}
+.mode{font-size:11px;color:var(--muted);text-align:center;padding:0 12px 11px;background:#fff}
+/* Booking form */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:50;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.sheet h3{font-size:18px;margin-bottom:4px}
+.sheet p{font-size:13px;color:var(--muted);margin-bottom:15px}
+.sheet label{font-size:12.5px;font-weight:700;display:block;margin:12px 0 5px}
+.sheet input,.sheet select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px;font-size:14.5px;outline:none}
+.sheet input:focus,.sheet select:focus{border-color:var(--teal2)}
+.sheet .go{width:100%;margin-top:18px;border:0;background:linear-gradient(90deg,var(--teal),var(--indigo));color:#fff;font-weight:700;padding:13px;border-radius:12px;cursor:pointer;font-size:15px}
+.sheet .cancel{width:100%;margin-top:8px;border:0;background:transparent;color:var(--muted);padding:9px;cursor:pointer;font-size:13.5px}
+.cta{background:linear-gradient(90deg,#0f2a43,#155e75);color:#fff;border-radius:18px;padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.cta h2{font-size:20px;margin-bottom:5px}
+.cta p{color:#bae6fd;font-size:13.5px;max-width:560px;line-height:1.55}
+.wa{background:#22c55e;color:#fff;font-weight:800;padding:14px 24px;border-radius:13px;font-size:15px;white-space:nowrap}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 10px 6px;line-height:1.6}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}.chat{position:static}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.side{display:none}.main{padding:15px}.top h1{font-size:20px}#msgs{height:340px}table{font-size:12.5px}.hideS{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="logo"><span class="dot">🤖</span> AI Front Desk</div>
+    <div class="sub">Receptionist + Dashboard</div>
+    <nav class="nav">
+      <a href="#" class="on">📊 Dashboard</a>
+      <a href="#appointments">📅 Appointments</a>
+      <a href="#leads">🧲 New Leads</a>
+      <a href="#chatbox">💬 AI Receptionist</a>
+      <a href="website-service.html">🌐 Website Service</a>
+    </nav>
+    <div class="plan"><b>Build once, sell many times.</b><br>Har clinic / salon ke liye usi ki services, timings aur booking ke saath apna AI receptionist — 24/7 jawab, koi customer miss nahi.</div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="bizName">City Care Clinic<span class="badge">DEMO</span></h1>
+        <p id="bizSub">AI receptionist live hai — right side par customer ban kar chat karke dekhein.</p>
+      </div>
+      <div class="switch" role="tablist">
+        <button id="swClinic" class="on" onclick="setBiz('clinic')">🏥 Clinic</button>
+        <button id="swSalon" onclick="setBiz('salon')">💇 Salon</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="ic" style="background:#ccfbf1">📅</div><b id="stAppt">12</b><span>Aaj ki Appointments</span><small>▲ AI ne khud book keen</small></div>
+      <div class="stat"><div class="ic" style="background:#dbeafe">🧲</div><b id="stLeads">8</b><span>Naye Leads (aaj)</span><small>▲ Chat se auto-save</small></div>
+      <div class="stat"><div class="ic" style="background:#ede9fe">💬</div><b id="stChats">47</b><span>Chats Handled</span><small>24/7 — raat ko bhi</small></div>
+      <div class="stat"><div class="ic" style="background:#fef3c7">⭐</div><b>4.9</b><span>Customer Rating</span><small>Sample data</small></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="card" id="appointments">
+          <h2>📅 Aaj ki Appointments</h2>
+          <p class="hint">Chat se booking karte hi yahan foran nazar aati hai — owner ko sab kuch ek nazar mein.</p>
+          <table>
+            <thead><tr><th>Time</th><th>Customer</th><th class="hideS">Service</th><th>Status</th></tr></thead>
+            <tbody id="apptBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>📈 Haftay ki Bookings</h2>
+          <p class="hint">AI receptionist ke baad bookings ka graph (sample data).</p>
+          <div class="bars" id="bars"></div>
+        </section>
+
+        <section class="card" id="leads">
+          <h2>🧲 Naye Leads</h2>
+          <p class="hint">Jo customer chat mein number chhode, wo yahan save ho jata hai — follow-up asaan.</p>
+          <div id="leadList"></div>
+        </section>
+      </div>
+
+      <section class="chat" id="chatbox">
+        <div class="chat-head">
+          <div class="avatar" id="chatAvatar">🏥</div>
+          <div>
+            <b id="chatTitle">City Care Clinic — AI Receptionist</b>
+            <span><i class="online"></i>Online hai · foran jawab deta hai</span>
+          </div>
+        </div>
+        <div id="msgs"></div>
+        <div class="chips" id="chips"></div>
+        <div class="inputrow">
+          <input id="inp" type="text" placeholder="Apna sawal likhein… (Urdu / English)" autocomplete="off">
+          <button id="send">Bhejein ➤</button>
+        </div>
+        <button class="bookbtn" onclick="openBook()">📅 Appointment Book Karein</button>
+        <div class="mode" id="modeNote">AI mode: live AI se jawab aata hai; net/quota masla ho to demo khud jawab deta hai.</div>
+      </section>
+    </div>
+
+    <div class="cta" style="margin-top:6px">
+      <div>
+        <h2>Apne clinic / salon ke liye bhi aisa AI Front Desk chahiye?</h2>
+        <p>Aapki services, timings aur prices ke saath set kar dunga. Customer raat 2 baje bhi sawal pooche to jawab aur booking ho jayegi — aapko sirf dashboard dekhna hai.</p>
+      </div>
+      <a class="wa" href="https://wa.me/923000000000" target="_blank" rel="noopener">💬 WhatsApp Karein</a>
+    </div>
+    <footer>Ye ek demo hai — naam, numbers aur data sample hain. Aapke business ki asal maloomat lagengi.<br><a href="website-service.html">← Website Service par wapas</a></footer>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h3>📅 Appointment Book Karein</h3>
+    <p id="bookSub">Details bharein — booking dashboard mein foran nazar ayegi.</p>
+    <label>Aapka Naam</label>
+    <input id="bkName" type="text" placeholder="Masalan: Ahmed Raza">
+    <label>Mobile / WhatsApp Number</label>
+    <input id="bkPhone" type="tel" placeholder="03XX-XXXXXXX">
+    <label>Service</label>
+    <select id="bkService"></select>
+    <label>Pasandeeda Time</label>
+    <select id="bkTime"></select>
+    <button class="go" onclick="submitBook()">Booking Confirm Karein ✓</button>
+    <button class="cancel" onclick="closeBook()">Cancel</button>
+  </div>
+</div>
+
+<script>
+var API='https://quicktools-ai.rajoka1870.workers.dev';
+var BIZ={
+ clinic:{
+  name:'City Care Clinic', avatar:'🏥',
+  sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',
+  greeting:'Assalam-o-Alaikum! 👋 City Care Clinic mein khush amdeed. Main aapki AI receptionist hoon. Services, timings, fees ya appointment — jo poochna hai, poochein!',
+  chips:['Timings kya hain?','Fees kitni hai?','Appointment book karni hai','Doctor kab bethte hain?'],
+  services:[['General Checkup','Rs 1,000'],['Dental Checkup & Cleaning','Rs 2,500'],['Blood Tests (lab)','Rs 500 se shuru'],['Ultrasound','Rs 3,000'],['Vaccination','Rs 800']],
+  timings:'Subah 9 baje se raat 10 baje tak, Peer se Hafta. Itwaar ko sirf subah 10 se dopahar 2 baje tak.',
+  doctor:'Dr. Sahab subah 10–2 aur shaam 5–10 bethte hain.',
+  address:'Main Boulevard, Faisalabad (demo address). Parking mojood hai.',
+  appts:[['10:00 AM','Ahmed Raza','General Checkup','ok'],['11:30 AM','Fatima Noor','Dental Cleaning','ok'],['12:15 PM','Usman Ali','Blood Tests','wait'],['05:00 PM','Ayesha Khan','Ultrasound','ok'],['06:30 PM','Bilal Hussain','General Checkup','new']],
+  leads:[['Hassan Javed','Dental fees poochi — 0321-XXXXXXX'],['Maryam Aslam','Ultrasound timing — 0333-XXXXXXX'],['Ali Hamza','Raat ko chat ki — 0300-XXXXXXX']],
+  stats:[12,8,47], bars:[35,48,42,60,55,78,66]
+ },
+ salon:{
+  name:'Glow Beauty Salon', avatar:'💇',
+  sub:'AI receptionist live hai — right side par customer ban kar chat karke dekhein.',
+  greeting:'Assalam-o-Alaikum! ✨ Glow Beauty Salon mein khush amdeed. Main aapki AI receptionist hoon. Services, prices ya booking — jo poochna hai, poochein!',
+  chips:['Bridal package kitne ka hai?','Timings kya hain?','Booking karni hai','Facial ki price?'],
+  services:[['Haircut & Styling','Rs 1,500'],['Facial (Hydra)','Rs 4,000'],['Hair Colour','Rs 6,000 se shuru'],['Bridal Makeup','Rs 25,000'],['Party Makeup','Rs 5,000'],['Mehndi','Rs 2,000 se shuru']],
+  timings:'Subah 11 baje se raat 9 baje tak, rozana. Jumma ko dopahar 3 baje se khulta hai.',
+  doctor:'Senior beautician rozana 12 baje ke baad available hoti hain. Bridal booking kam az kam 3 din pehle karein.',
+  address:'Chenab Market, Faisalabad (demo address).',
+  appts:[['12:00 PM','Zainab Tariq','Hydra Facial','ok'],['02:00 PM','Hira Shahid','Hair Colour','ok'],['04:30 PM','Noor Fatima','Party Makeup','wait'],['06:00 PM','Amna Khalid','Haircut','new']],
+  leads:[['Iqra Batool','Bridal package poocha — 0322-XXXXXXX'],['Sana Tariq','Facial price — 0345-XXXXXXX'],['Mahnoor','Mehndi booking — 0311-XXXXXXX']],
+  stats:[9,11,58], bars:[40,52,47,66,72,90,80]
+ }
+};
+var cur='clinic', hist=[], chatCount=0, aiOk=true;
+function $(id){return document.getElementById(id)}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function kb(){
+ var b=BIZ[cur];
+ return 'Tum "'+b.name+'" ki AI receptionist ho. Sirf isi business ki maloomat se jawab do, Roman Urdu ya English mein (jis zuban mein customer likhe). Mukhtasar aur dostana jawab do. Maloomat: Services aur fees: '+b.services.map(function(s){return s[0]+' '+s[1]}).join('; ')+'. Timings: '+b.timings+' '+b.doctor+' Address: '+b.address+' Booking ke liye customer ka naam, mobile number, service aur pasandeeda time poochho; jab sab mil jaye to confirm karo ke booking note kar li gayi hai aur team WhatsApp par confirm karegi. Jo maloomat yahan nahi, us par kaho ke team se confirm karke batayenge — khud se kuch na banao.';
+}
+function addMsg(text,me){
+ var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=text;
+ $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d;
+}
+function render(){
+ var b=BIZ[cur];
+ $('bizName').innerHTML=esc(b.name)+'<span class="badge">DEMO</span>';
+ $('bizSub').textContent=b.sub;
+ $('chatAvatar').textContent=b.avatar;
+ $('chatTitle').textContent=b.name+' — AI Receptionist';
+ $('stAppt').textContent=b.stats[0];$('stLeads').textContent=b.stats[1];$('stChats').textContent=b.stats[2]+chatCount;
+ $('apptBody').innerHTML=b.appts.map(function(a){
+  var pill=a[3]==='ok'?'<span class="pill ok">Confirmed</span>':a[3]==='wait'?'<span class="pill wait">Waiting</span>':'<span class="pill new">New · AI</span>';
+  return '<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td><td class="hideS">'+esc(a[2])+'</td><td>'+pill+'</td></tr>';
+ }).join('');
+ var days=['Peer','Mangal','Budh','Jumerat','Jumma','Hafta','Itwaar'];
+ $('bars').innerHTML=b.bars.map(function(v,i){return '<div class="bar"><i style="height:'+v+'px"></i><span>'+days[i]+'</span></div>'}).join('');
+ $('leadList').innerHTML=b.leads.map(function(l){return '<div class="lead"><div><b>'+esc(l[0])+'</b><small>'+esc(l[1])+'</small></div><span class="pill new">Lead</span></div>'}).join('');
+ $('chips').innerHTML=b.chips.map(function(c){return '<button class="chip" onclick="askChip(this)">'+esc(c)+'</button>'}).join('');
+ $('bkService').innerHTML=b.services.map(function(s){return '<option>'+esc(s[0])+' — '+esc(s[1])+'</option>'}).join('');
+ var times=['10:00 AM','11:00 AM','12:00 PM','02:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'];
+ $('bkTime').innerHTML=times.map(function(t){return '<option>'+t+'</option>'}).join('');
+}
+function setBiz(k){
+ cur=k;hist=[];chatCount=0;
+ $('swClinic').classList.toggle('on',k==='clinic');
+ $('swSalon').classList.toggle('on',k==='salon');
+ $('msgs').innerHTML='';render();addMsg(BIZ[cur].greeting,false);
+}
+function askChip(el){$('inp').value=el.textContent;sendMsg()}
+/* Offline fallback: keyword answers from the same knowledge base, so the demo never looks broken. */
+function localAnswer(t){
+ var b=BIZ[cur],q=t.toLowerCase();
+ function has(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>-1)return true;return false}
+ if(has('salam','hello','hi ','assalam'))return b.greeting;
+ if(has('time','timing','khul','band','open','close','kab'))return 'Hamari timings: '+b.timings+'\n'+b.doctor;
+ if(has('address','kahan','location','rasta'))return 'Hum yahan hain: '+b.address;
+ if(has('book','appointment','reserve'))return 'Zaroor! Neeche "📅 Appointment Book Karein" wala button dabayein, naam, number, service aur time bharein — booking foran confirm ho jayegi. Ya yahin apna naam aur mobile number likh dein, main note kar leti hoon.';
+ if(has('price','fees','fee','kitne','kitna','rate','charge','package','cost')){
+   for(var i=0;i<b.services.length;i++){
+     var words=b.services[i][0].toLowerCase().split(/[^a-z]+/);
+     for(var j=0;j<words.length;j++)if(words[j].length>3&&q.indexOf(words[j])>-1)
+       return b.services[i][0]+' ki fees '+b.services[i][1]+' hai. Booking karun aapke liye?';
+   }
+   return 'Hamari services aur fees:\n'+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n')+'\nBooking ke liye neeche wala button dabayein.';
+ }
+ if(has('service','kya kya','offer','treatment'))
+   return 'Hum ye services dete hain:\n'+b.services.map(function(s){return '• '+s[0]+' — '+s[1]}).join('\n');
+ if(has('doctor','beautician','senior','staff'))return b.doctor;
+ if(has('shukriya','thank'))return 'Bohat shukriya! Koi aur sawal ho to main hazir hoon. 😊';
+ if(/0\d{10}|03\d{2}[- ]?\d{7}/.test(t)){
+   b.leads.unshift(['Chat Lead',t.slice(0,60)]);b.stats[1]++;render();
+   return 'Shukriya! Aapka number note kar liya hai — hamari team jald WhatsApp par rabta karegi. ✅';
+ }
+ return 'Samajh gayi! Is bare mein team se confirm karke batati hoon. Tab tak services, timings ya fees pooch lein, ya "Appointment Book Karein" se booking kar lein.';
+}
+function sendMsg(){
+ var t=$('inp').value.trim();if(!t)return;$('inp').value='';
+ addMsg(t,true);chatCount++;$('stChats').textContent=BIZ[cur].stats[2]+chatCount;
+ hist.push({role:'user',text:t});
+ var wait=addMsg('… likh rahi hai',false);
+ var seed=[{role:'user',text:kb()},{role:'model',text:'Samajh gayi, main isi maloomat se jawab dungi.'}];
+ var payload={message:t,history:seed.concat(hist.slice(-8)),mode:'auto'};
+ var done=false;
+ var timer=setTimeout(function(){if(!done){done=true;finish(localAnswer(t))}},9000);
+ function finish(reply){
+   wait.textContent=reply;hist.push({role:'model',text:reply});
+   $('msgs').scrollTop=$('msgs').scrollHeight;
+ }
+ fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ .then(function(r){return r.json()})
+ .then(function(d){
+   if(done)return;done=true;clearTimeout(timer);
+   if(d&&(d.reply||d.answer)){aiOk=true;finish(d.reply||d.answer)}
+   else{aiOk=false;$('modeNote').textContent='AI quota full hai — demo mode mein jawab aa raha hai.';finish(localAnswer(t))}
+ })
+ .catch(function(){
+   if(done)return;done=true;clearTimeout(timer);aiOk=false;
+   $('modeNote').textContent='Demo mode: net/AI masla hai, jawab business ki maloomat se aa raha hai.';
+   finish(localAnswer(t));
+ });
+}
+$('send').onclick=sendMsg;
+$('inp').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendMsg()}});
+function openBook(){$('overlay').classList.add('open')}
+function closeBook(){$('overlay').classList.remove('open')}
+$('overlay').addEventListener('click',function(e){if(e.target===this)closeBook()});
+function submitBook(){
+ var name=$('bkName').value.trim(),phone=$('bkPhone').value.trim();
+ if(!name||phone.replace(/\D/g,'').length<10){alert('Naam aur sahi mobile number likhein.');return}
+ var svc=$('bkService').value.split(' — ')[0],time=$('bkTime').value,b=BIZ[cur];
+ b.appts.push([time,name,svc,'new']);b.stats[0]++;
+ b.leads.unshift([name,svc+' booking — '+phone]);b.stats[1]++;
+ render();closeBook();
+ addMsg('✅ Booking confirm ho gayi, '+name+'! '+svc+' — '+time+' par. Dashboard mein appointment nazar aa rahi hai, aur team WhatsApp ('+phone+') par reminder bhejegi. Shukriya!',false);
+ $('chatbox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+render();addMsg(BIZ[cur].greeting,false);
+</script>
+</body>
+</html>
