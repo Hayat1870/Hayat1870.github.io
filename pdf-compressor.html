@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compress PDF Online Free — Reduce PDF Size in Your Browser | QuickTools</title><meta name="description" content="Compress a PDF free in your browser: light re-save that keeps text, or moderate/strong image downscaling for scans. No sign-up, no upload, no watermark.">
+<meta name="keywords" content="compress pdf, compress pdf online free, reduce pdf size, shrink pdf, pdf compressor">
+<link rel="canonical" href="https://hayat1870.github.io/pdf-compressor.html"><meta property="og:type" content="website"><meta property="og:title" content="Compress PDF Online Free"><meta property="og:description" content="Reduce PDF file size locally in your browser — light, moderate or strong. No upload, no sign-up."><meta property="og:url" content="https://hayat1870.github.io/pdf-compressor.html"><link rel="stylesheet" href="assets/style.css"><style>.tool label.mode{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;font-weight:600}.tool .mode small{display:block;color:#64748b;font-weight:400;margin-top:2px}#downloads a{display:block;margin:10px 0;font-weight:700;color:#4f46e5}</style><script async src="https://www.googletagmanager.com/gtag/js?id=G-GPKKBNP26H"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-GPKKBNP26H');</script></head><body>
+<header><a href="index.html">⚡ QuickTools</a><nav><a href="index.html">Home</a><a href="ai-tools.html">AI Tools</a><a href="ai-studio.html">AI Studio</a><a href="blog.html">Blog</a><a href="services.html">Hire Us</a><a href="contact.html">Contact</a></nav></header>
+<main><h1>Compress PDF Online Free</h1><p class="sub">Make a PDF smaller for email or upload. 100% private — everything runs in your browser, your file is never uploaded. Start with Light, check the result, and only go stronger if you need to.</p>
+<div class="tool"><input type="file" id="f" accept="application/pdf,.pdf">
+<div class="result" id="info" hidden></div>
+<label class="mode"><input type="radio" name="mode" value="light" checked><span>Light — keep text &amp; quality<small>Re-saves the PDF with compressed object streams. Text stays selectable. Best first try for text documents; savings may be small, and a file that is already optimised may barely shrink.</small></span></label>
+<label class="mode"><input type="radio" name="mode" value="moderate"><span>Moderate — about 150 DPI<small>Rebuilds each page as a JPEG image. Usually shrinks scans and photo-heavy PDFs a lot. ⚠️ Text becomes a picture: selectable text, links, form fields, bookmarks and signatures are lost.</small></span></label>
+<label class="mode"><input type="radio" name="mode" value="strong"><span>Strong — about 100 DPI<small>Smallest size for strict upload limits. Same warning as Moderate, and small print may look soft — inspect before sharing.</small></span></label>
+<button id="go">Compress PDF</button><div class="result" id="out" hidden></div><div id="downloads"></div></div>
+<h2>How to use</h2><p>Choose your PDF — the tool shows its size and page count. Pick <strong>Light</strong> first and press <strong>Compress PDF</strong>. Download the result and compare its size and readability with the original. If it is still too large and your PDF is a scan or full of photos, try <strong>Moderate</strong>, then <strong>Strong</strong> only if a portal limit forces it. Keep your original until the smaller copy is accepted. No sign-up, no watermark, and your file never leaves your device.</p>
+<h2>Frequently asked questions</h2><h3>Is my PDF uploaded?</h3><p>No. Compression runs locally in your browser (pdf-lib, plus PDF.js for Moderate/Strong) — nothing is sent to a server, so private documents stay on your device.</p>
+<h3>Why did Light barely shrink my file?</h3><p>Text is already compact, and many PDFs are already compressed. The big savings in scans and photo-heavy files come from lowering image resolution — that is what Moderate and Strong do, at the cost of selectable text and links.</p>
+<h3>Will Moderate or Strong keep links and form fields?</h3><p>No. Those modes rebuild each page as a flat JPEG image, so links, fillable fields, bookmarks, selectable text and digital signatures do not carry over. Use Light when those features matter, and always check the result.</p>
+<h3>Can I hit an exact size like 100KB or 1MB?</h3><p>No setting can guarantee an exact target — it depends on page count and images. Try Moderate, check the size, then Strong on a fresh copy. A multi-page scan may not reach 25KB while staying readable.</p>
+<h3>Password-protected PDF?</h3><p>Encrypted PDFs that need an opening password cannot be compressed here — open the file with its password first and save an unrestricted copy, or ask the document owner for one.</p>
+<p>More PDF tools: <a href="pdf-merge.html">Merge PDF</a>, <a href="pdf-split.html">Split PDF</a>, <a href="pdf-to-jpg.html">PDF to JPG</a>, <a href="jpg-to-pdf.html">JPG to PDF</a>. Read the <a href="compress-pdf-guide.html">full guide to compressing a PDF without losing quality</a>.</p>
+<p><a href="index.html">← Browse all free tools</a></p></main><footer><span>© 2026 QuickTools · <a href="about.html">About</a> · <a href="privacy-policy.html">Privacy</a> · <a href="contact.html">Contact</a></span><a class="mailbtn" href="mailto:rajoka1870@gmail.com" aria-label="Email us"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const {PDFDocument}=PDFLib;
+const f=document.getElementById('f'),info=document.getElementById('info'),out=document.getElementById('out'),dl=document.getElementById('downloads');
+let srcBytes=null,pageCount=0,baseName='document',origSize=0;
+function fmt(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function mode(){return document.querySelector('input[name=mode]:checked').value;}
+f.onchange=async()=>{
+ const file=f.files[0];dl.innerHTML='';out.hidden=true;
+ if(!file){srcBytes=null;info.hidden=true;return;}
+ info.hidden=false;info.textContent='Reading PDF…';
+ try{
+  srcBytes=await file.arrayBuffer();origSize=file.size;
+  const pdf=await PDFDocument.load(srcBytes.slice(0));
+  pageCount=pdf.getPageCount();
+  baseName=(file.name.replace(/\.pdf$/i,'')||'document');
+  info.textContent='📄 '+file.name+' — '+fmt(origSize)+', '+pageCount+' page(s). Pick a level and press Compress PDF.';
+ }catch(e){srcBytes=null;pageCount=0;info.textContent='Could not open this PDF. It may be password-protected or damaged: '+(e&&e.message?e.message:e);}
+};
+async function lightCompress(){
+ const pdf=await PDFDocument.load(srcBytes.slice(0));
+ return await pdf.save({useObjectStreams:true});
+}
+async function imageCompress(scale,quality){
+ const src=await pdfjsLib.getDocument({data:srcBytes.slice(0)}).promise;
+ const doc=await PDFDocument.create();
+ for(let p=1;p<=src.numPages;p++){
+  out.textContent='Compressing page '+p+' of '+src.numPages+'…';
+  const page=await src.getPage(p);
+  const base=page.getViewport({scale:1});
+  const vp=page.getViewport({scale:scale});
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));
+  const jpg=await doc.embedJpg(await blob.arrayBuffer());
+  const np=doc.addPage([base.width,base.height]);
+  np.drawImage(jpg,{x:0,y:0,width:base.width,height:base.height});
+ }
+ return await doc.save({useObjectStreams:true});
+}
+document.getElementById('go').onclick=async()=>{
+ dl.innerHTML='';out.hidden=false;
+ if(!srcBytes){out.textContent='Please choose a PDF first.';return;}
+ const btn=document.getElementById('go');btn.disabled=true;
+ try{
+  const m=mode();out.textContent='Compressing…';
+  let bytes;
+  if(m==='light')bytes=await lightCompress();
+  else if(m==='moderate')bytes=await imageCompress(150/72,0.8);
+  else bytes=await imageCompress(100/72,0.62);
+  const name=baseName+'-compressed.pdf';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  a.download=name;a.textContent='⬇ Download compressed PDF ('+name+', '+fmt(bytes.length)+')';
+  dl.appendChild(a);
+  if(bytes.length<origSize){
+   const pct=Math.round((1-bytes.length/origSize)*100);
+   out.textContent='Done — '+fmt(origSize)+' → '+fmt(bytes.length)+' ('+pct+'% smaller). Open it and check small text and images before sharing; keep your original.';
+  }else{
+   out.textContent='Done — but this level did not shrink your file ('+fmt(origSize)+' → '+fmt(bytes.length)+'). It is probably already optimised. Try Moderate if it is a scan/photo PDF, or keep the original.';
+  }
+ }catch(e){out.textContent='Could not compress this PDF: '+(e&&e.message?e.message:e);}
+ btn.disabled=false;
+};
+</script></body></html>
