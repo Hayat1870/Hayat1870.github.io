@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF to JPG Converter Free Online — QuickTools</title><meta name="description" content="Convert PDF pages to JPG images free in your browser. No sign-up, no upload — your PDF never leaves your device.">
+<meta name="keywords" content="pdf to jpg, convert pdf to jpg online free, pdf to jpeg, pdf to image converter">
+<link rel="canonical" href="https://hayat1870.github.io/pdf-to-jpg.html"><meta property="og:type" content="website"><meta property="og:title" content="PDF to JPG Converter Free Online"><meta property="og:description" content="Turn every PDF page into a JPG image, locally in your browser. No upload, no sign-up."><meta property="og:url" content="https://hayat1870.github.io/pdf-to-jpg.html"><link rel="stylesheet" href="assets/style.css"><script async src="https://www.googletagmanager.com/gtag/js?id=G-GPKKBNP26H"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-GPKKBNP26H');</script></head><body>
+<header><a href="index.html">⚡ QuickTools</a><nav><a href="index.html">Home</a><a href="ai-tools.html">AI Tools</a><a href="ai-studio.html">AI Studio</a><a href="blog.html">Blog</a><a href="services.html">Hire Us</a><a href="contact.html">Contact</a></nav></header>
+<main><h1>PDF to JPG Converter Free</h1><p class="sub">Convert every PDF page into a JPG image. 100% private — conversion runs in your browser, your file is never uploaded.</p>
+<div class="tool"><input type="file" id="f" accept="application/pdf,.pdf">
+<label>Quality <select id="scale"><option value="1.5">Standard</option><option value="2" selected>High</option><option value="3">Print (300 DPI approx.)</option></select></label>
+<button id="go">Convert to JPG</button><div class="result" id="out" hidden></div><div id="pages"></div></div>
+<h2>How to use</h2><p>Select your PDF, choose quality, then convert. Each page becomes a separate JPG you can download. It works on phone or computer, no sign-up, and your files never leave your device.</p>
+<h2>Frequently asked questions</h2><h3>Is my PDF uploaded?</h3><p>No. The PDF is rendered locally in your browser with PDF.js — nothing is sent to a server.</p>
+<h3>Multi-page PDFs?</h3><p>Yes, every page is converted and offered as its own JPG download, in page order.</p>
+<h3>Password-protected PDF?</h3><p>You will be asked for the password; it is used only in your browser to open the file.</p>
+<p>Need the reverse? Try our <a href="jpg-to-pdf.html">JPG to PDF converter</a>, <a href="pdf-merge.html">Merge PDF</a> or <a href="image-compressor.html">Image Compressor</a>. Read the <a href="pdf-to-jpg-converter-guide.html">full PDF to JPG guide</a>.</p>
+<p><a href="index.html">← Browse all free tools</a></p></main><footer><span>© 2026 QuickTools · <a href="about.html">About</a> · <a href="privacy-policy.html">Privacy</a> · <a href="contact.html">Contact</a></span><a class="mailbtn" href="mailto:rajoka1870@gmail.com" aria-label="Email us"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const out=document.getElementById('out'),pages=document.getElementById('pages');
+document.getElementById('go').onclick=async()=>{
+ const file=document.getElementById('f').files[0]; if(!file){out.hidden=false;out.textContent='Please choose a PDF first.';return;}
+ out.hidden=false;out.textContent='Converting…';pages.innerHTML='';
+ try{
+  const data=await file.arrayBuffer();
+  let pdf; try{pdf=await pdfjsLib.getDocument({data}).promise;}
+  catch(e){ if(e&&e.name==='PasswordException'){const pw=prompt('This PDF is password-protected. Enter its password:'); if(!pw)throw e; pdf=await pdfjsLib.getDocument({data,password:pw}).promise;} else throw e; }
+  const scale=parseFloat(document.getElementById('scale').value);
+  const base=file.name.replace(/\.pdf$/i,'')||'page';
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n), vp=page.getViewport({scale});
+   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+   await page.render({canvasContext:ctx,viewport:vp}).promise;
+   const url=c.toDataURL('image/jpeg',0.92);
+   const name=base+'-page-'+String(n).padStart(2,'0')+'.jpg';
+   const div=document.createElement('div');div.style.margin='16px 0';
+   div.innerHTML='<img src="'+url+'" alt="Page '+n+'" style="max-width:100%;border:1px solid #e2e8f0;border-radius:10px"><br><a href="'+url+'" download="'+name+'">⬇ Download page '+n+' JPG</a>';
+   pages.appendChild(div);
+   out.textContent='Converted '+n+' of '+pdf.numPages+' pages…';
+  }
+  out.textContent='Done — '+pdf.numPages+' page(s) converted. Download each JPG below.';
+ }catch(e){out.textContent='Could not convert this PDF: '+(e&&e.message?e.message:e);}
+};
+</script></body></html>
