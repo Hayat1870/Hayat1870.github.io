@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crop Image Online Free — Photo Cropper in Your Browser | QuickTools</title>
+<meta name="description" content="Crop an image online free without installing software. Drag the crop box, lock ratios like 1:1, 4:5, 9:16 or 16:9, and download JPG, PNG or WebP — no upload, works locally in your browser.">
+<meta name="keywords" content="crop image online, photo cropper, crop picture online free, image crop tool, crop photo for instagram">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://hayat1870.github.io/image-cropper.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Crop Image Online Free — QuickTools"><meta property="og:description" content="Drag, crop and download in JPG, PNG or WebP. Free, no sign-up, no upload — your photo never leaves your device."><meta property="og:url" content="https://hayat1870.github.io/image-cropper.html">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Crop Image Online Free"><meta name="twitter:description" content="Crop photos in your browser with ratio presets. No upload, no sign-up.">
+<link rel="stylesheet" href="assets/style.css"><style>
+.stage{position:relative;display:none;margin:18px auto;max-width:100%;touch-action:none;user-select:none}
+.stage img{display:block;max-width:100%;height:auto;border-radius:12px}
+.shade{position:absolute;background:rgba(15,23,42,.55);pointer-events:none}
+.box{position:absolute;border:2px solid #fff;outline:2px solid #4f46e5;cursor:move;box-sizing:border-box}
+.hdl{position:absolute;width:22px;height:22px;background:#4f46e5;border:3px solid #fff;border-radius:50%;box-sizing:border-box;touch-action:none}
+.hdl.nw{left:-11px;top:-11px;cursor:nwse-resize}.hdl.ne{right:-11px;top:-11px;cursor:nesw-resize}
+.hdl.sw{left:-11px;bottom:-11px;cursor:nesw-resize}.hdl.se{right:-11px;bottom:-11px;cursor:nwse-resize}
+.ratios{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ratios button{flex:1 1 auto;padding:10px 8px;border-radius:10px;border:1px solid #c7d2fe;background:#fff;color:#4338ca;font-weight:700;cursor:pointer}
+.ratios button.on{background:linear-gradient(135deg,#4f46e5,#9333ea);color:#fff;border-color:transparent}
+.info{font-weight:700;color:#334155;margin:10px 0}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GPKKBNP26H"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-GPKKBNP26H');</script></head><body>
+<header><a href="index.html">⚡ QuickTools</a><nav><a href="index.html">Home</a><a href="image-compressor.html">Image Tools</a><a href="ai-tools.html">AI Tools</a><a href="blog.html">Blog</a><a href="services.html">Hire Us</a><a href="contact.html">Contact</a></nav></header>
+<main><h1>Crop Image Online Free</h1><p class="sub">Crop a photo right in your browser — drag the box, lock a ratio for Instagram or YouTube, and download as JPG, PNG or WebP. No sign-up, no watermark, and your image is never uploaded: everything happens on your device.</p>
+<!-- AdSense ad slot: insert ad code here after approval -->
+<div class="tool">
+<label>Choose image</label><input type="file" id="f" accept="image/*">
+<div class="ratios" id="ratios">
+<button data-r="0" class="on">Free</button><button data-r="1">1:1 Square</button><button data-r="0.8">4:5 Portrait</button><button data-r="0.5625">9:16 Story</button><button data-r="1.7778">16:9 Wide</button><button data-r="1.5">3:2 Photo</button>
+</div>
+<div class="stage" id="stage"><img id="img" alt="Your image ready to crop">
+<div class="shade" id="shT"></div><div class="shade" id="shB"></div><div class="shade" id="shL"></div><div class="shade" id="shR"></div>
+<div class="box" id="box"><div class="hdl nw" data-h="nw"></div><div class="hdl ne" data-h="ne"></div><div class="hdl sw" data-h="sw"></div><div class="hdl se" data-h="se"></div></div>
+</div>
+<p class="info" id="info" hidden></p>
+<div class="row"><div><label>Format</label><select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+<div><label>Quality (JPG/WebP)</label><input type="range" id="q" min="50" max="100" value="92"></div></div>
+<button id="go">Crop &amp; Download</button>
+<div class="result" id="out" hidden></div>
+</div>
+<h2>How to crop an image</h2>
+<ol><li>Choose your image above — it opens locally, nothing is uploaded.</li><li>Pick a ratio (1:1 for a square post, 4:5 for Instagram portrait, 9:16 for Stories, 16:9 for YouTube thumbnails) or keep Free.</li><li>Drag the box to move it, drag a corner handle to resize it.</li><li>Choose JPG, PNG or WebP and press <strong>Crop &amp; Download</strong>. Your original file stays untouched.</li></ol>
+<p>Need the full walkthrough with sizes for every platform? Read our guide: <a href="crop-image-online.html">How to Crop an Image Online Without Installing Software</a>. After cropping you can <a href="image-resizer.html">resize the image</a> to exact pixels or <a href="image-compressor.html">compress it</a> to a smaller file size.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is my photo uploaded to a server?</h3><p>No. The cropper runs entirely in your browser using canvas, so your image never leaves your device. That makes it safe for private photos and documents.</p>
+<h3>Which format should I download?</h3><p>JPG for photographs (smallest file), PNG for screenshots, text or transparent backgrounds, and WebP for websites that accept it.</p>
+<h3>Can I crop into a circle or crop many images at once?</h3><p>Not in this tool — it crops one image at a time into a rectangle. For a circle, use a design tool with a circular frame and export PNG so the corners stay transparent.</p>
+<h3>Will cropping reduce quality?</h3><p>Cropping keeps the pixels inside the box at full detail. Quality only drops if you enlarge a small crop or save JPG at low quality — the slider above lets you control that.</p>
+<p><a href="index.html">← Browse all free tools</a> · <a href="crop-image-online.html">Crop guide</a> · <a href="image-resizer.html">Image Resizer</a> · <a href="image-compressor.html">Image Compressor</a> · <a href="webp-to-jpg.html">WebP to JPG</a></p></main>
+<footer><span>© 2026 QuickTools — Free online tools that respect your privacy.</span><a class="mailbtn" href="mailto:rajoka1870@gmail.com" aria-label="Email us"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></a></footer>
+<script>
+const $=id=>document.getElementById(id);
+let ratio=0,crop={x:0,y:0,w:0,h:0},nat={w:0,h:0},fileName='cropped';
+function disp(){return{w:$('img').clientWidth,h:$('img').clientHeight}}
+function paint(){const d=disp(),b=$('box');
+ b.style.left=crop.x+'px';b.style.top=crop.y+'px';b.style.width=crop.w+'px';b.style.height=crop.h+'px';
+ const set=(el,l,t,w,h)=>{el.style.left=l+'px';el.style.top=t+'px';el.style.width=Math.max(0,w)+'px';el.style.height=Math.max(0,h)+'px'};
+ set($('shT'),0,0,d.w,crop.y);set($('shB'),0,crop.y+crop.h,d.w,d.h-crop.y-crop.h);
+ set($('shL'),0,crop.y,crop.x,crop.h);set($('shR'),crop.x+crop.w,crop.y,d.w-crop.x-crop.w,crop.h);
+ const sx=nat.w/d.w,sy=nat.h/d.h;
+ $('info').hidden=false;
+ $('info').textContent='Crop size: '+Math.round(crop.w*sx)+' × '+Math.round(crop.h*sy)+' px (original '+nat.w+' × '+nat.h+' px)';
+}
+function fitRatio(){const d=disp();if(!ratio){crop={x:d.w*.1,y:d.h*.1,w:d.w*.8,h:d.h*.8};return}
+ let w=d.w*.9,h=w/ratio;if(h>d.h*.9){h=d.h*.9;w=h*ratio}
+ crop={x:(d.w-w)/2,y:(d.h-h)/2,w,h};}
+$('f').onchange=()=>{const file=$('f').files[0];if(!file)return;
+ fileName=file.name.replace(/\.[^.]+$/,'')||'cropped';
+ const img=$('img');img.onload=()=>{nat={w:img.naturalWidth,h:img.naturalHeight};
+  $('stage').style.display='block';$('stage').style.width='fit-content';
+  requestAnimationFrame(()=>{fitRatio();paint()});};
+ img.src=URL.createObjectURL(file);};
+$('ratios').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;
+ [...$('ratios').children].forEach(x=>x.classList.remove('on'));btn.classList.add('on');
+ ratio=parseFloat(btn.dataset.r);if(nat.w){fitRatio();paint()}};
+let drag=null;
+$('stage').addEventListener('pointerdown',e=>{
+ const h=e.target.dataset&&e.target.dataset.h;
+ if(h)drag={mode:h,sx:e.clientX,sy:e.clientY,c:{...crop}};
+ else if(e.target===$('box'))drag={mode:'move',sx:e.clientX,sy:e.clientY,c:{...crop}};
+ if(drag){e.preventDefault();$('stage').setPointerCapture(e.pointerId)}});
+$('stage').addEventListener('pointermove',e=>{if(!drag)return;
+ const d=disp(),dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,c={...drag.c},MIN=30;
+ if(drag.mode==='move'){c.x=Math.min(Math.max(0,c.x+dx),d.w-c.w);c.y=Math.min(Math.max(0,c.y+dy),d.h-c.h)}
+ else{let x1=c.x,y1=c.y,x2=c.x+c.w,y2=c.y+c.h;
+  if(drag.mode.includes('e'))x2+=dx;if(drag.mode.includes('w'))x1+=dx;
+  if(drag.mode.includes('s'))y2+=dy;if(drag.mode.includes('n'))y1+=dy;
+  x1=Math.max(0,Math.min(x1,d.w-MIN));x2=Math.min(d.w,Math.max(x2,MIN));
+  y1=Math.max(0,Math.min(y1,d.h-MIN));y2=Math.min(d.h,Math.max(y2,MIN));
+  if(ratio){let w=x2-x1,h=w/ratio;
+   if(drag.mode.includes('n'))y1=y2-h;else y2=y1+h;
+   if(y1<0){y1=0;h=y2;w=h*ratio;if(drag.mode.includes('w'))x1=x2-w;else x2=x1+w}
+   if(y2>d.h){y2=d.h;h=y2-y1;w=h*ratio;if(drag.mode.includes('w'))x1=x2-w;else x2=x1+w}}
+  if(x2-x1>=MIN&&y2-y1>=MIN)c={x:x1,y:y1,w:x2-x1,h:y2-y1}}
+ crop=c;paint();});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('resize',()=>{if(nat.w){fitRatio();paint()}});
+$('go').onclick=()=>{if(!nat.w)return alert('Choose an image first');
+ const d=disp(),sx=nat.w/d.w,sy=nat.h/d.h;
+ const c=document.createElement('canvas');
+ c.width=Math.round(crop.w*sx);c.height=Math.round(crop.h*sy);
+ const ctx=c.getContext('2d');
+ if($('fmt').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+ ctx.drawImage($('img'),crop.x*sx,crop.y*sy,crop.w*sx,crop.h*sy,0,0,c.width,c.height);
+ const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[$('fmt').value];
+ c.toBlob(b=>{if(!b)return alert('This browser could not create that format — try JPG or PNG.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download=fileName+'-cropped.'+ext;a.textContent='⬇ Download cropped image ('+c.width+' × '+c.height+' px, '+Math.max(1,Math.round(b.size/1024))+' KB)';
+  const out=$('out');out.hidden=false;out.innerHTML='';out.appendChild(a);
+  const p=document.createElement('img');p.className='preview';p.src=a.href;p.alt='Cropped image preview';out.appendChild(p);
+  a.click();},$('fmt').value,+$('q').value/100);};
+</script></body></html>
