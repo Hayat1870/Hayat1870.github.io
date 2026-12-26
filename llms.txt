@@ -1,0 +1,81 @@
+# QuickTools
+
+> QuickTools is a free online tools website. It offers browser-based image, PDF, QR code, calculator and text tools, plus step-by-step guides that explain how to use them for common tasks such as compressing a photo under 50 KB for an online form, making a Wi-Fi QR code for guests, merging PDFs, and converting images. Most tools run in the browser with no sign-up.
+
+## Tools
+
+- [Age Calculator Online Free](https://hayat1870.github.io/age-calculator.html)
+- [AI Studio — Free AI Assistant, Research & Image Studio](https://hayat1870.github.io/ai-studio.html)
+- [AI to Human Text Converter Free](https://hayat1870.github.io/ai-to-human-text-converter.html)
+- [Best AI Tools Directory — Free AI Software Builder, Excel AI & More](https://hayat1870.github.io/ai-tools.html)
+- [BMI Calculator Online Free](https://hayat1870.github.io/bmi-calculator.html)
+- [Text Case Converter Online Free](https://hayat1870.github.io/case-converter.html)
+- [Color Picker & HEX to RGB Online Free](https://hayat1870.github.io/color-picker.html)
+- [How to Compress Images Online Free](https://hayat1870.github.io/compress-image-online.html)
+- [EMI Loan Calculator Online Free](https://hayat1870.github.io/emi-calculator.html)
+- [Image Compressor Online Free](https://hayat1870.github.io/image-compressor.html)
+- [Image Resizer Online Free](https://hayat1870.github.io/image-resizer.html)
+- [JPG to PDF Converter Free](https://hayat1870.github.io/jpg-to-pdf.html)
+- [Merge PDF Document: Combine PDFs Free in Your Browser](https://hayat1870.github.io/merge-pdf-document.html)
+- [Password Generator Online Free](https://hayat1870.github.io/password-generator.html)
+- [Merge PDF Online Free](https://hayat1870.github.io/pdf-merge.html)
+- [Percentage Calculator Online Free](https://hayat1870.github.io/percentage-calculator.html)
+- [QR Code Generator Online Free](https://hayat1870.github.io/qr-code-generator.html)
+- [Twitter Character Count: Links, Emojis, and Premium Limits](https://hayat1870.github.io/twitter-character-count.html)
+- [WEBP to JPG Converter Free](https://hayat1870.github.io/webp-to-jpg.html)
+- [Word Counter Online Free](https://hayat1870.github.io/word-counter.html)
+- [Zakat Calculator Online Free](https://hayat1870.github.io/zakat-calculator.html)
+- [PDF to JPG Converter Free Online](https://hayat1870.github.io/pdf-to-jpg.html)
+- [Split PDF Online Free — Extract Pages in Your Browser](https://hayat1870.github.io/pdf-split.html)
+- [How to Compress Images for PowerPoint Free](https://hayat1870.github.io/compress-image-for-powerpoint.html)
+- [Crop Image Online Free — Photo Cropper in Your Browser](https://hayat1870.github.io/image-cropper.html)
+- [How to Crop an Image Online Without Installing Software](https://hayat1870.github.io/crop-image-online.html)
+- [Compress PDF Online Free — Reduce PDF Size in Your Browser](https://hayat1870.github.io/pdf-compressor.html)
+- [How to Resize an Image Online for Free](https://hayat1870.github.io/resize-image-online.html)
+
+## Guides
+
+- [5 Best Free AI Tools in 2026](https://hayat1870.github.io/best-free-ai-tools.html)
+- [OpenWorker: Free AI Coworker App — How to Install and Use It](https://hayat1870.github.io/openworker-free-ai-coworker.html)
+- [How to Convert PDF to JPG Online Free: Step-by-Step Guide](https://hayat1870.github.io/pdf-to-jpg-converter-guide.html)
+- [How to Split a PDF into Separate Pages Online Free](https://hayat1870.github.io/split-pdf-guide.html)
+- [Character Count: How to Count Characters Online Free](https://hayat1870.github.io/character-count-guide.html)
+- [How to Compress a PDF Without Losing Quality](https://hayat1870.github.io/compress-pdf-guide.html)
+- [How to Generate a Strong Random Password Online for Free](https://hayat1870.github.io/strong-password-guide.html)
+- [How to Count Words in an Essay Online](https://hayat1870.github.io/essay-word-count-guide.html)
+- [How to Convert JPG to PDF Online for Free](https://hayat1870.github.io/jpg-to-pdf-guide.html)
+- [How to Make a QR Code for Free and Print It](https://hayat1870.github.io/qr-code-guide.html)
+- [How to Convert WebP to JPG Online Free](https://hayat1870.github.io/webp-to-jpg-guide.html)
+- [How to Calculate Percentage Increase by Hand](https://hayat1870.github.io/percentage-increase-guide.html)
+- [What Is DESIGN.md? Give Your AI Coding Agent a Design System](https://hayat1870.github.io/what-is-design-md.html)
+- [WebP vs PNG vs JPG: Which Image Format Should You Use in 2026?](https://hayat1870.github.io/webp-vs-png-jpg-guide.html)
+- [How to Convert PNG to JPG Online Free (and Keep Quality)](https://hayat1870.github.io/png-to-jpg-guide.html)
+- [BentoPDF: Free PDF Tools That Never Upload Your Files](https://hayat1870.github.io/bentopdf-free-pdf-tools.html)
+- [Context Mode: Free Plugin That Stops Coding Agents Drowning in Output](https://hayat1870.github.io/context-mode-free-plugin.html)
+- [Orca: Run a Team of AI Coding Agents From One Subscription](https://hayat1870.github.io/orca-run-ai-coding-agents.html)
+- [HyperFrames: Free HTML-to-Video With Your AI Agent](https://hayat1870.github.io/hyperframes-html-to-video.html)
+- [Magnitude: Run Big AI Models on Your Own Computer for Free](https://hayat1870.github.io/magnitude-run-big-ai-models.html)
+- [Freefall: Talk to Your Mac and It Clicks — Free, Safety First](https://hayat1870.github.io/freefall-talk-it-clicks-mac.html)
+- [Gemini Skills: Teach Your Coding Agent the Current Gemini API, Free](https://hayat1870.github.io/gemini-skills-teach-your-agent.html)
+- [DeskDive: Voice-Control Windows, Linux or Mac, Free](https://hayat1870.github.io/deskdive-voice-control-windows-linux-mac.html)
+- [Cinetic: Make a Cinematic Launch Film From Code, Free](https://hayat1870.github.io/cinetic-launch-films-from-code.html)
+- [anarlog: AI Meeting Notes That Never Leave Your Computer](https://hayat1870.github.io/anarlog-private-ai-meeting-notes.html)
+- [Concat: A Free CapCut-Style Video Editor That Runs on Your Machine](https://hayat1870.github.io/concat-free-capcut-alternative-video-editor.html)
+- [NVIDIA NOCA: A Computer-Use Agent That Works on an Isolated Machine](https://hayat1870.github.io/nvidia-noca-open-computer-agent.html)
+- [Google Vids: 25 Free AI Videos Until 31 January 2027](https://hayat1870.github.io/google-vids-25-free-ai-videos.html)
+- [How to Compress a Photo Under 50 KB for an Online Form](https://hayat1870.github.io/compress-photo-under-50kb.html)
+- [How to Make a Wi-Fi QR Code for Guests (Free, No Sign-Up)](https://hayat1870.github.io/wifi-qr-code-for-guests.html)
+
+## About
+
+- [QuickTools — Free Online Tools, AI Software Builder, Excel AI & More](https://hayat1870.github.io/)
+- [About Us](https://hayat1870.github.io/about.html)
+- [Blog — Free Tools Tips & AI Guides](https://hayat1870.github.io/blog.html)
+- [Contact Us](https://hayat1870.github.io/contact.html)
+- [Privacy Policy](https://hayat1870.github.io/privacy-policy.html)
+- [Hire Us — AI Software, Website, App & Excel Automation](https://hayat1870.github.io/services.html)
+- [Terms of Use](https://hayat1870.github.io/terms.html)
+
+## Sitemap
+
+- [sitemap.xml](https://hayat1870.github.io/sitemap.xml)
