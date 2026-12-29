@@ -67,6 +67,7 @@
 - [How to Make a Wi-Fi QR Code for Guests (Free, No Sign-Up)](https://hayat1870.github.io/wifi-qr-code-for-guests.html)
 - [How to Calculate Zakat on Cash, Gold and Business Goods](https://hayat1870.github.io/how-to-calculate-zakat.html)
 - [How to Calculate Loan EMI and Total Interest Before You Borrow](https://hayat1870.github.io/how-to-calculate-loan-emi.html)
+- [How to Calculate Exact Age in Years, Months and Days for a Form](https://hayat1870.github.io/how-to-calculate-exact-age.html)
 
 ## About
 
