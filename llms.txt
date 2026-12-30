@@ -68,6 +68,7 @@
 - [How to Calculate Zakat on Cash, Gold and Business Goods](https://hayat1870.github.io/how-to-calculate-zakat.html)
 - [How to Calculate Loan EMI and Total Interest Before You Borrow](https://hayat1870.github.io/how-to-calculate-loan-emi.html)
 - [How to Calculate Exact Age in Years, Months and Days for a Form](https://hayat1870.github.io/how-to-calculate-exact-age.html)
+- [How to Calculate BMI and What the Number Really Means](https://hayat1870.github.io/how-to-calculate-bmi.html)
 
 ## About
 
