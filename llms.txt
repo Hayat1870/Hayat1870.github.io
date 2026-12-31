@@ -69,6 +69,7 @@
 - [How to Calculate Loan EMI and Total Interest Before You Borrow](https://hayat1870.github.io/how-to-calculate-loan-emi.html)
 - [How to Calculate Exact Age in Years, Months and Days for a Form](https://hayat1870.github.io/how-to-calculate-exact-age.html)
 - [How to Calculate BMI and What the Number Really Means](https://hayat1870.github.io/how-to-calculate-bmi.html)
+- [Title Case vs Sentence Case: Which One Should You Use?](https://hayat1870.github.io/title-case-vs-sentence-case.html)
 
 ## About
 
