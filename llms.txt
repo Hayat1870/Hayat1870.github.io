@@ -71,6 +71,7 @@
 - [How to Calculate BMI and What the Number Really Means](https://hayat1870.github.io/how-to-calculate-bmi.html)
 - [Title Case vs Sentence Case: Which One Should You Use?](https://hayat1870.github.io/title-case-vs-sentence-case.html)
 - [HEX to RGB: How to Read and Convert Colour Codes](https://hayat1870.github.io/hex-to-rgb-color-codes.html)
+- [How to Make AI Writing Sound More Natural](https://hayat1870.github.io/make-ai-writing-sound-natural.html)
 
 ## About
 
